@@ -1339,4 +1339,329 @@
             '<label class="wide">নোটিশের শিরোনাম<input name="title" required placeholder="শিরোনাম লিখুন"></label>' +
             '<label class="wide">বিস্তারিত নোটিশ<textarea name="content" rows="4" required placeholder="বিস্তারিত বক্তব্য..."></textarea></label>' +
             '<label>মেয়াদ উত্তীর্ণের তারিখ (ঐচ্ছিক)<input name="expiryDate" type="date"></label>' +
-            '<div class="wide" style="margin-top:14px;"><button c
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">নোটিশ প্রকাশ করুন</button> <div id="noticeMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('newNoticeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const r = await callServer('apiAdminSaveNotice', SESSION_TOKEN, Object.fromEntries(f));
+        showMessage('noticeMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); await loadAdmin(); adminTab('notices'); }
+      });
+    }
+
+    async function toggleNotice(id, status) {
+      const r = await callServer('apiAdminToggleNotice', SESSION_TOKEN, id, status);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('notices'); }
+    }
+
+    async function deleteNotice(id) {
+      if (!confirm('নোটিশটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+      const r = await callServer('apiAdminDeleteNotice', SESSION_TOKEN, id);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('notices'); }
+    }
+
+    // Members & Shares
+    function adminMembersHtml() {
+      const rows = APP_DATA.members || [];
+      const canEdit = hasPerm('members_edit');
+      const isMaster = (APP_DATA.isMasterAdmin === true || CURRENT_ROLE === 'ADMIN');
+
+      return '<div class="card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">' +
+          '<h3 style="margin:0;color:var(--blue);font-size:20px;">সদস্য ও শেয়ার তালিকা (' + rows.length + ' টি)</h3>' +
+          (canEdit ? '<button class="btn primary" onclick="showCreateMember()">＋ নতুন শেয়ার / সদস্য যোগ করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+        '</div>' +
+        '<div id="adminMemberFormArea"></div>' +
+        '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>মোবাইল</th><th>মোট জমা</th><th>বকেয়া</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody>' +
+        rows.map(m => '<tr><td><b>' + esc(m.Member_ID) + '</b></td><td>' + esc(m.Full_Name) + '</td><td>#' + (m.Share_No || 1) + '</td><td>' + esc(m.Mobile || '-') + '</td><td>' + money(m.Total_Deposit) + '</td><td style="color:' + (m.Monthly_Due > 0 ? 'var(--red)' : 'var(--green)') + ';font-weight:700;">' + (m.Monthly_Due > 0 ? money(m.Monthly_Due) : '৳ ০') + '</td><td>' + statusBadge(m.Status) + '</td><td>' +
+          (canEdit ? '<button class="btn secondary" style="padding:6px 12px;font-size:12px;" onclick="showEditMember(\'' + esc(m.Member_ID) + '\')">এডিট / ছবি</button> <button class="btn ghost" style="padding:6px 12px;font-size:12px;" onclick="toggleMemberStatus(\'' + esc(m.Member_ID) + '\',\'' + (m.Status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE') + '\')">' + (m.Status === 'ACTIVE' ? 'নিষ্ক্রিয়' : 'সক্রিয়') + '</button> ' : '') +
+          (isMaster ? '<button class="btn gold" style="padding:6px 12px;font-size:12px;" onclick="openPermissionsModal(\'' + esc(m.Member_ID) + '\')">🔑 পারমিশন</button>' : '') +
+        '</td></tr>').join('') +
+        '</tbody></table></div>' +
+      '</div>';
+    }
+
+    function showCreateMember() {
+      const uniqueGroups = Array.from(new Set((APP_DATA.members || []).map(m => m.Full_Name))).sort();
+
+      $('adminMemberFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--blue);margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h3 style="margin:0;color:var(--blue);">নতুন শেয়ার / সদস্য নিবন্ধন</h3><button class="btn ghost" onclick="$(\'adminMemberFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="createMemberForm" class="form-grid">' +
+            '<label>Member / Share ID<input name="memberId" required placeholder="উদাহরণ: QIA_01202660"></label>' +
+            '<label>বিদ্যমান সদস্যের নতুন শেয়ার হলে সিলেক্ট করুন (ঐচ্ছিক)' +
+              '<select id="existingOwnerSelect" onchange="if(this.value){document.querySelector(\'#createMemberForm input[name=name]\').value=this.value;document.querySelector(\'#createMemberForm input[name=ownerGroup]\').value=this.value;}">' +
+                '<option value="">নতুন সদস্য</option>' +
+                uniqueGroups.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('') +
+              '</select>' +
+            '</label>' +
+            '<label>পুরো নাম<input name="name" required placeholder="পূর্ণ নাম"></label>' +
+            '<label>Owner Group (অটো লিংকের জন্য)<input name="ownerGroup" placeholder="খালি রাখলে নাম অনুযায়ী লিংক হবে"></label>' +
+            '<label>মোবাইল<input name="mobile" placeholder="017xxxxxxxx"></label>' +
+            '<label>যোগদানের তারিখ<input name="joiningDate" type="date"></label>' +
+            '<label class="wide">ঠিকানা / পেশা<input name="address" placeholder="ঠিকানা"></label>' +
+            '<label>প্রাথমিক সাধারণ জমা (ঐচ্ছিক, ৳)<input name="initialDeposit" type="number" step="0.01" min="0" placeholder="যেমন: 5000"></label>' +
+            '<label>জমা গ্রহণের মেথড<select name="depositMethod"><option value="Cash">Cash (নগদ গ্রহণ)</option><option value="Bank">Bank Deposit</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select></label>' +
+            '<label class="wide">প্রোফাইল ছবি (ঐচ্ছিক, সর্বোচ্চ ২ MB)<input type="file" id="createMemberPhotoFile" accept="image/jpeg,image/png,image/webp"></label>' +
+            '<label class="wide">প্রাথমিক পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)<input name="password" type="text" value="1234567890" minlength="10" required></label>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">নিবন্ধন সম্পন্ন করুন</button> <div id="createMemberMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('createMemberForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const file = $('createMemberPhotoFile') ? $('createMemberPhotoFile').files[0] : null;
+        const payload = Object.fromEntries(f);
+
+        const r = await callServer('apiAdminCreateMember', SESSION_TOKEN, payload);
+        showMessage('createMemberMsg', r.message, r.ok);
+        if (!r.ok) return;
+
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await callServer('apiAdminUploadMemberPhoto', SESSION_TOKEN, payload.memberId, { dataUrl: reader.result });
+            await loadAdmin(); adminTab('members');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          await loadAdmin(); adminTab('members');
+        }
+        toast('সদস্য/শেয়ার সফলভাবে নিবন্ধিত হয়েছে!');
+      });
+    }
+
+    function showEditMember(id) {
+      const m = APP_DATA.members.find(x => x.Member_ID === id);
+      if (!m) return;
+
+      $('adminMemberFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--blue);margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h3 style="margin:0;color:var(--blue);">তথ্য ও ছবি পরিবর্তন (' + esc(m.Member_ID) + ')</h3><button class="btn ghost" onclick="$(\'adminMemberFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<div class="profile-row" style="margin-bottom:14px;">' +
+            memberPhotoHtml(m.Photo_URL, m.Full_Name) +
+            '<div><b>' + esc(m.Full_Name) + '</b><div style="font-size:12px;color:var(--muted);">আইডি: ' + esc(m.Member_ID) + ' (শেয়ার #' + (m.Share_No || 1) + ')</div></div>' +
+          '</div>' +
+          '<form id="editMemberForm" class="form-grid">' +
+            '<input type="hidden" name="memberId" value="' + esc(m.Member_ID) + '">' +
+            '<label>পুরো নাম<input name="name" value="' + esc(m.Full_Name) + '" required></label>' +
+            '<label>মোবাইল<input name="mobile" value="' + esc(m.Mobile) + '"></label>' +
+            '<label class="wide">ঠিকানা<input name="address" value="' + esc(m.Address) + '"></label>' +
+            '<label class="wide">নতুন ছবি আপলোড / প্রতিস্থাপন করুন (ঐচ্ছিক)<input type="file" id="editMemberPhotoFile" accept="image/jpeg,image/png,image/webp"><div class="input-subtext">একই মালিকের সবগুলো শেয়ারে ছবিটি স্বয়ংক্রিয়ভাবে যুক্ত হবে।</div></label>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">তথ্য ও ছবি সংরক্ষণ করুন</button> <div id="editMemberMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('editMemberForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const file = $('editMemberPhotoFile') ? $('editMemberPhotoFile').files[0] : null;
+        const payload = Object.fromEntries(f);
+
+        const r = await callServer('apiAdminUpdateMember', SESSION_TOKEN, payload);
+        showMessage('editMemberMsg', r.message, r.ok);
+        if (!r.ok) return;
+
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = async () => {
+            await callServer('apiAdminUploadMemberPhoto', SESSION_TOKEN, payload.memberId, { dataUrl: reader.result });
+            await loadAdmin(); adminTab('members');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          await loadAdmin(); adminTab('members');
+        }
+        toast('তথ্য আপডেট হয়েছে!');
+      });
+    }
+
+    function openPermissionsModal(memberId) {
+      const m = APP_DATA.members.find(x => x.Member_ID === memberId);
+      if (!m) return;
+
+      let currentPerms = [];
+      try {
+        const raw = m.Permissions || '';
+        currentPerms = raw.startsWith('[') ? JSON.parse(raw) : (raw ? raw.split(',') : []);
+      } catch(e) { currentPerms = []; }
+
+      const isChecked = key => currentPerms.includes(key) ? 'checked' : '';
+
+      $('permModalBody').innerHTML =
+        '<div style="background:#F5FAF7;padding:14px;border-radius:12px;margin-bottom:16px;">' +
+          '<b>সদস্য: ' + esc(m.Full_Name) + ' (' + esc(m.Member_ID) + ')</b>' +
+          '<div style="font-size:12px;color:var(--muted);margin-top:4px;">এই আইডিতে কোন কোন শাখার অ্যাক্সেস দিতে চান তা নির্বাচন করুন।</div>' +
+        '</div>' +
+        '<form id="permForm">' +
+          '<table class="perm-grid-table">' +
+            '<thead><tr><th>মডিউল / শাখা</th><th style="text-align:center;">শুধু দেখা (View)</th><th style="text-align:center;">ম্যানেজ / এডিট (Edit)</th></tr></thead>' +
+            '<tbody>' +
+              '<tr><td><b>১. পেমেন্ট আবেদনসমূহ</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="payments_view" ' + isChecked('payments_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="payments_edit" ' + isChecked('payments_edit') + '></td></tr>' +
+              '<tr><td><b>২. 💸 খরচ ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_view" ' + isChecked('expenses_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_edit" ' + isChecked('expenses_edit') + '></td></tr>' +
+              '<tr><td><b>৩. 📊 মাসিক ও বাৎসরিক রিপোর্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="reports_view" ' + isChecked('reports_view') + '></td><td style="text-align:center;color:var(--muted);">-</td></tr>' +
+              '<tr><td><b>৪. 🤝 করজে হাসানা ও ইনস্টলমেন্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_view" ' + isChecked('korje_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_edit" ' + isChecked('korje_edit') + '></td></tr>' +
+              '<tr><td><b>৫. 🎯 অতিরিক্ত জমার ডিউ জারি</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_view" ' + isChecked('demands_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_edit" ' + isChecked('demands_edit') + '></td></tr>' +
+              '<tr><td><b>৬. 📢 নোটিশ বোর্ড</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_view" ' + isChecked('notices_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_edit" ' + isChecked('notices_edit') + '></td></tr>' +
+              '<tr><td><b>৭. 👥 সদস্য ও শেয়ার ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_view" ' + isChecked('members_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_edit" ' + isChecked('members_edit') + '></td></tr>' +
+              '<tr><td><b>৮. সরাসরি জমা (Manual)</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="deposit_edit" ' + isChecked('deposit_edit') + '></td></tr>' +
+              '<tr><td><b>৯. পাসওয়ার্ড রিসেট</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="password_edit" ' + isChecked('password_edit') + '></td></tr>' +
+            '</tbody>' +
+          '</table>' +
+          '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">' +
+            '<button class="btn ghost" type="button" onclick="$(\'permissionsModal\').classList.add(\'hidden\')">বাতিল</button>' +
+            '<button class="btn primary" type="submit">পারমিশন সংরক্ষণ করুন</button>' +
+          '</div>' +
+        '</form>';
+
+      $('permissionsModal').classList.remove('hidden');
+
+      $('permForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const selected = Array.from(document.querySelectorAll('input[name="perms"]:checked')).map(cb => cb.value);
+        const r = await callServer('apiAdminSetMemberPermissions', SESSION_TOKEN, memberId, selected);
+        toast(r.message);
+        if (r.ok) {
+          $('permissionsModal').classList.add('hidden');
+          await loadAdmin();
+          adminTab('members');
+        }
+      });
+    }
+
+    // Manual Deposit
+    function adminDepositHtml() {
+      const now = new Date();
+      const billRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const currentYear = billRef.getFullYear();
+      const currentMonthIdx = billRef.getMonth();
+      const todayStr = now.toISOString().split('T')[0];
+
+      return '<div class="card">' +
+        '<h3 style="margin:0 0 18px;color:var(--blue);font-size:20px;">অ্যাডমিন সরাসরি জমা (Manual Entry)</h3>' +
+        '<form id="adminDepositForm" class="form-grid">' +
+          '<label>শেয়ার নির্বাচন করুন<select name="memberId" required><option value="">সিলেক্ট করুন</option>' + APP_DATA.members.filter(m => m.Status === 'ACTIVE').map(m => '<option value="' + esc(m.Member_ID) + '">' + esc(m.Member_ID) + ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')</option>').join('') + '</select></label>' +
+          '<label>পেমেন্টের ধরণ' +
+            '<select name="paymentType" id="admTypeSelect" onchange="togglePaymentTypeFields(\'admin\')" required>' +
+              '<option value="MONTHLY">মাসিক পেমেন্ট (৫,০০০ ৳)</option>' +
+              '<option value="EXTRA">সাধারণ বা অতিরিক্ত জমা</option>' +
+              '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' +
+            '</select>' +
+          '</label>' +
+          '<label>জমার পরিমাণ (৳)<input name="amount" id="admAmountInput" type="number" step="0.01" min="1" value="5000" required></label>' +
+          '<label id="admForMonthGroup">কোন মাসের পেমেন্ট' +
+            '<div style="display:flex;gap:8px;margin-top:6px;">' +
+              '<select id="admM" style="margin-top:0;">' + MONTH_NAMES.map((m, idx) => '<option value="' + m + '" ' + (idx === currentMonthIdx ? 'selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+              '<select id="admY" style="margin-top:0;">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
+            '</div>' +
+          '</label>' +
+          '<label>পেমেন্ট মেথড<select name="method" required><option value="Cash">Cash (নগদ গ্রহণ)</option><option value="Bank">Bank Deposit</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select></label>' +
+          '<label>রসিদ / Transaction ID<input name="transactionId" placeholder="রসিদ নম্বর"></label>' +
+          '<label>টাকা পাঠানোর তারিখ<input name="date" type="date" value="' + todayStr + '" max="' + todayStr + '" required></label>' +
+          '<label class="wide">বিবরণ<input name="description" placeholder="যেমন: মাসিক শেয়ার কিস্তি"></label>' +
+          '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">লেজারে সরাসরি জমা দিন</button><div id="depositMsg" class="message"></div></div>' +
+        '</form>' +
+      '</div>';
+    }
+
+    function adminPasswordResetHtml() {
+      return '<div class="card">' +
+        '<h3 style="margin:0 0 18px;color:var(--blue);font-size:20px;">সদস্যের পাসওয়ার্ড রিসেট</h3>' +
+        '<form id="adminResetPassForm" class="form-grid">' +
+          '<label>সদস্য / শেয়ার নির্বাচন করুন<select name="memberId" required><option value="">সিলেক্ট করুন</option>' + APP_DATA.members.map(m => '<option value="' + esc(m.Member_ID) + '">' + esc(m.Member_ID) + ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')</option>').join('') + '</select></label>' +
+          '<label>নতুন পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)<input name="newPassword" type="password" minlength="10" required></label>' +
+          '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">পাসওয়ার্ড রিসেট করুন</button><div id="resetMsg" class="message"></div></div>' +
+        '</form>' +
+      '</div>';
+    }
+
+    document.addEventListener('submit', async (e) => {
+      if (e.target.id === 'adminDepositForm') {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const pType = $('admTypeSelect').value;
+        const payload = Object.fromEntries(f);
+        payload.forMonth = pType === 'MONTHLY' ? ($('admM').value + ' ' + $('admY').value) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+
+        const r = await callServer('apiAdminManualDeposit', SESSION_TOKEN, payload);
+        showMessage('depositMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); e.target.reset(); loadAdmin(); }
+      }
+      if (e.target.id === 'adminResetPassForm') {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const r = await callServer('apiAdminResetPassword', SESSION_TOKEN, f.get('memberId'), f.get('newPassword'));
+        showMessage('resetMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); e.target.reset(); }
+      }
+    });
+
+    function paymentTable(rows, isAdmin) {
+      if (!rows || !rows.length) return '<div style="text-align:center;color:var(--muted);padding:30px;">কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।</div>';
+      const canEdit = hasPerm('payments_edit');
+
+      return '<div class="table-wrap"><table><thead><tr>' +
+        '<th>শেয়ার আইডি</th><th>পেমেন্ট আইডি</th><th>ধরণ</th><th>পরিমাণ</th><th>বিবরণ/মাস</th><th>টাকা পাঠানোর তারিখ</th><th>মেথড</th><th>ট্রানজেকশন</th><th>স্ট্যাটাস</th>' + (isAdmin ? '<th>অ্যাকশন</th>' : '') +
+      '</tr></thead><tbody>' +
+      rows.map(p =>
+        '<tr>' +
+          '<td><b>' + esc(p.Member_ID) + '</b></td>' +
+          '<td>' + esc(p.Payment_ID) + '</td>' +
+          '<td><span style="font-size:12px;font-weight:700;">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'অতিরিক্ত/সাধারণ')) + '</span></td>' +
+          '<td><b>' + money(p.Amount) + '</b></td>' +
+          '<td><span class="month-badge">' + esc(p.For_Month) + '</span></td>' +
+          '<td>' + esc(p.Payment_Date || '-') + '</td><td>' + esc(p.Payment_Method) + '</td><td>' + esc(p.Transaction_ID) + '</td><td>' + statusBadge(p.Status) + '</td>' +
+          (isAdmin ? '<td>' + (p.Status === 'PENDING' && !p.Archived ? (canEdit ? '<button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="openReviewModal(\'' + esc(p.Payment_ID) + '\')">পর্যালোচনা ও Approve</button>' : '<span style="font-size:12px;color:var(--muted);">অপেক্ষমাণ</span>') : '-') + '</td>' : '') +
+        '</tr>'
+      ).join('') +
+      '</tbody></table></div>';
+    }
+
+    function openReviewModal(paymentId) {
+      const p = (APP_DATA.payments || []).find(x => x.Payment_ID === paymentId);
+      if (!p) return;
+      const m = (APP_DATA.members || []).find(x => x.Member_ID === p.Member_ID);
+      const isBatch = String(p.Ref_ID || '').startsWith('BATCH-');
+      const batchSiblings = isBatch ? (APP_DATA.payments || []).filter(x => x.Ref_ID === p.Ref_ID && x.Status === 'PENDING') : [];
+      const batchTotal = batchSiblings.reduce((s, x) => s + Number(x.Amount || 0), 0);
+
+      $('reviewModalBody').innerHTML =
+        '<div style="background:#F8FCF9;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;font-size:14px;">' +
+          '<div>শেয়ার: <b>' + esc(p.Member_ID) + (m ? ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')' : '') + '</b></div>' +
+          '<div>পেমেন্টের ধরণ: <b style="color:var(--blue);">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক পেমেন্ট' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট (করজে হাসানা)' : 'সাধারণ বা অতিরিক্ত জমা')) + '</b></div>' +
+          '<div>পরিমাণ: <b style="color:var(--green);font-size:18px;">' + money(p.Amount) + '</b></div>' +
+          '<div>বিবরণ / মাস: <b style="color:var(--blue);font-size:16px;">' + esc(p.For_Month) + '</b></div>' +
+          '<div>টাকা পাঠানোর তারিখ: <b>' + esc(p.Payment_Date) + '</b></div>' +
+          '<div>মেথড ও ট্রানজেকশন: <b>' + esc(p.Payment_Method) + ' / ' + esc(p.Transaction_ID) + '</b></div>' +
+          (isBatch && batchSiblings.length > 1 ? '<div style="margin-top:10px;padding:10px;background:#FFF9EB;border:1px solid #F3DCAA;border-radius:10px;color:#8E6319;font-size:13px;"><b>মাল্টি-শেয়ার ব্যাচ:</b> একই TrxID-তে মোট <b>' + batchSiblings.length + 'টি শেয়ার</b> (সর্বমোট <b>' + money(batchTotal) + '</b>) অপেক্ষমাণ আছে।</div>' : '') +
+        '</div>' +
+        '<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">' +
+          '<button class="btn danger" onclick="submitDecision(\'' + esc(p.Payment_ID) + '\', \'REJECTED\', false)">Reject</button>' +
+          '<button class="btn primary" onclick="submitDecision(\'' + esc(p.Payment_ID) + '\', \'APPROVED\', false)">✓ শুধু এটি Approve</button>' +
+          (isBatch && batchSiblings.length > 1 ? '<button class="btn gold" onclick="submitDecision(\'' + esc(p.Payment_ID) + '\', \'APPROVED\', true)">✓ ব্যাচের সবগুলো (' + batchSiblings.length + 'টি) Approve</button>' : '') +
+        '</div>';
+      $('reviewModal').classList.remove('hidden');
+    }
+
+    async function submitDecision(id, decision, approveBatch = false) {
+      $('reviewModal').classList.add('hidden');
+      const r = await callServer('apiAdminReviewPayment', SESSION_TOKEN, id, decision, '', approveBatch);
+      toast(r.message);
+      if (r.ok) loadAdmin();
+    }
+
+    async function toggleMemberStatus(id, st) {
+      if (!confirm('শেয়ারের স্ট্যাটাস ' + st + ' করবেন?')) return;
+      const r = await callServer('apiAdminSetMemberStatus', SESSION_TOKEN, id, st);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('members'); }
+    }
+  </script>
+</body>
+</html>
