@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Quraish Investment Alliance (QIA)</title>
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #0D4A27;
+      --blue-dark: #072E17;
+      --blue-light: #176B3A;
+      --blue-soft: #EDF7F0;
+      --gold: #B6842A;
+      --gold-dark: #8E6319;
+      --gold-light: #F5E6C4;
+      --gold-grad: linear-gradient(135deg, #D9AA4E 0%, #B6842A 50%, #8A6016 100%);
+      --ink: #0F2117;
+      --muted: #4E6557;
+      --bg: #F3F8F5;
+      --card-bg: #FFFFFF;
+      --line: #D6E6DC;
+      --red: #C5221F;
+      --green: #137333;
+      --sidebar-w: 260px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { font-size: 16px; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: 'Hind Siliguri', sans-serif; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 15px; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Logo Rules */
+    .app-logo-wrap { display: flex; align-items: center; justify-content: center; background: transparent !important; }
+    .app-real-logo { display: block; max-width: 100%; height: auto; object-fit: contain; background: transparent !important; }
+    .login-logo-wrap .app-real-logo { max-height: 86px; max-width: 340px; }
+    .nav-logo-wrap .app-real-logo { max-height: 44px; max-width: 230px; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 28px 18px;
+      background: radial-gradient(circle at top, #E1F2E8 0%, #F3F8F5 70%);
+    }
+    .login-panel {
+      width: min(100%, 440px); padding: 34px 28px; background: #FFF;
+      border: 1px solid var(--line); border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(13, 74, 39, 0.08); margin-top: 24px;
+    }
+    .login-panel h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; color: var(--blue); }
+
+    /* App Shell Layout */
+    .topbar {
+      height: 68px; background: #FFF; border-bottom: 2.5px solid var(--gold);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+      box-shadow: 0 4px 14px rgba(13, 74, 39, 0.05);
+    }
+    .app-shell { display: flex; min-height: 100vh; padding-top: 68px; }
+
+    /* Desktop Left Sidebar */
+    .sidebar {
+      width: var(--sidebar-w); background: #FFF; border-right: 1px solid var(--line);
+      position: fixed; top: 68px; bottom: 0; left: 0; z-index: 120;
+      padding: 20px 14px; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .side-nav-group { display: flex; flex-direction: column; gap: 6px; }
+    .side-btn {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      padding: 12px 16px; border: 0; border-radius: 14px; background: transparent;
+      color: #254030; font-weight: 600; font-size: 15px; transition: all 0.2s;
+    }
+    .side-btn:hover { background: var(--blue-soft); color: var(--blue); }
+    .side-btn.active { background: var(--blue); color: #FFF; box-shadow: 0 4px 12px rgba(13, 74, 39, 0.2); }
+    .side-btn.gold-btn { background: var(--gold-grad); color: #FFF; margin-top: 10px; }
+
+    /* Main Workspace */
+    .main-workspace {
+      flex: 1; margin-left: var(--sidebar-w); padding: 28px 32px 60px; max-width: calc(100% - var(--sidebar-w));
+      transition: margin-left .22s ease, max-width .22s ease;
+    }
+    body.sidebar-collapsed { --sidebar-w: 78px; }
+    body.sidebar-collapsed .sidebar { padding: 18px 8px; }
+    body.sidebar-collapsed .side-btn { justify-content: center; padding: 12px 8px; gap: 0; font-size: 0; }
+    body.sidebar-collapsed .side-btn span { font-size: 20px; }
+    body.sidebar-collapsed .sidebar > div:last-child { font-size: 0 !important; }
+    body.sidebar-collapsed .main-workspace { margin-left: var(--sidebar-w); max-width: calc(100% - var(--sidebar-w)); }
+    .sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; border:1px solid var(--line); background:var(--blue-soft); color:var(--blue); font-size:18px; margin-right:12px; }
+    .topbar-left { display:flex; align-items:center; gap:12px; min-width:0; }
+
+    /* Mobile Bottom Navigation Bar */
+    .bottom-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
+      background: #FFF; border-top: 2px solid var(--gold); z-index: 160;
+      box-shadow: 0 -4px 20px rgba(13, 74, 39, 0.08);
+      justify-content: space-around; align-items: center; padding: 0 6px;
+    }
+    .bnav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: transparent; border: 0; color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 6px 8px; border-radius: 12px; flex: 1; gap: 3px;
+    }
+    .bnav-item span.icon { font-size: 20px; line-height: 1; }
+    .bnav-item.active { color: var(--blue); font-weight: 700; }
+    .bnav-item.active span.icon { transform: scale(1.12); color: var(--gold-dark); }
+
+    /* Cards & UI */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--line);
+      border-radius: 20px; padding: 24px; margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(13, 74, 39, 0.035);
+    }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; color: #1E3829; }
+    input, select, textarea {
+      display: block; width: 100%; padding: 12px 15px; border: 1.5px solid #C6DBC9;
+      border-radius: 12px; background: #FFF; color: var(--ink); outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(13, 74, 39, 0.1); }
+    .input-subtext { font-size: 12px; color: var(--muted); font-weight: normal; margin-top: 4px; }
+    .remember-row { display: flex !important; align-items: center; gap: 10px; font-weight: 500 !important; margin: 14px 0 !important; font-size: 14px; }
+    .remember-row input { width: 18px !important; height: 18px !important; margin: 0 !important; accent-color: var(--blue); }
+
+    .btn {
+      border: 0; border-radius: 12px; padding: 11px 20px; font-weight: 700; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;
+    }
+    .btn.primary { background: var(--blue); color: #FFF; }
+    .btn.primary:hover { background: var(--blue-light); }
+    .btn.gold { background: var(--gold-grad); color: #FFF; }
+    .btn.secondary { background: var(--blue-soft); color: var(--blue); }
+    .btn.danger { background: #FDE8E8; color: var(--red); }
+    .btn.ghost { background: transparent; color: var(--blue); border: 1.5px solid var(--line); }
+    .btn.full { width: 100%; margin-top: 14px; font-size: 16px; padding: 14px; }
+
+    .due-card {
+      border-radius: 18px; padding: 20px; background: #FFF; border: 1.5px solid var(--line);
+      box-shadow: 0 4px 14px rgba(13, 74, 39, 0.04); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .due-card.monthly { border-top: 5px solid #C5221F; background: #FFF8F8; }
+    .due-card.extra { border-top: 5px solid #B6842A; background: #FFFDF7; }
+    .due-card.korje { border-top: 5px solid #0D4A27; background: #F4FBF6; }
+    .due-card.paid { border-top: 5px solid #137333; background: #F6FCF7; }
+
+    /* Share Cards & Picker */
+    .shares-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .share-card {
+      background: #FFF; border: 1.5px solid var(--line); border-radius: 16px; padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      box-shadow: 0 3px 12px rgba(13, 74, 39, 0.035);
+    }
+    .share-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .share-no-pill { background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+    .share-id-text { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .share-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; background: #F8FCF9; padding: 10px; border-radius: 11px; }
+    .share-pay-picker { border: 1.5px solid #C6DBC9; border-radius: 14px; padding: 12px 14px; background: #FAFDFA; max-height: 290px; overflow-y: auto; }
+    .share-pick-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #E7F1EA; }
+    .share-pick-row:last-child { border-bottom: 0; }
+    .share-pick-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+    .share-amt-input { width: 110px !important; padding: 7px 10px !important; font-size: 14px !important; font-weight: 700; text-align: right; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #FFF; }
+    table { border-collapse: collapse; width: 100%; min-width: 780px; font-size: 14px; }
+    th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: #F5FAF7; color: var(--blue-dark); font-weight: 700; }
+    tr:hover td { background: #FAFDFA; }
+
+    .badge, .status-badge { display: inline-block; border-radius: 30px; padding: 4px 11px; font-size: 12px; font-weight: 700; }
+    .badge.PENDING { background: #FFF4D6; color: #8F5B00; }
+    .badge.APPROVED, .status-badge.approved { background: #E6F4EA; color: #137333; }
+    .badge.REJECTED { background: #FCE8E6; color: #C5221F; }
+    .badge.ACTIVE { background: #E6F4EA; color: #137333; }
+    .badge.INACTIVE { background: #F1F3F4; color: #5F6368; }
+    .month-badge { display: inline-block; background: #EDF7F0; color: #0D4A27; border: 1px solid #A8D4B7; padding: 3px 10px; border-radius: 8px; font-weight: 700; font-size: 13px; }
+
+    .notice-banner {
+      background: linear-gradient(135deg, #0D4A27 0%, #176B3A 100%);
+      border-left: 6px solid var(--gold); border-radius: 18px; padding: 20px 24px; color: #FFF; margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(13, 74, 39, 0.12);
+    }
+    .progress-bar-wrap { width: 100%; height: 20px; background: var(--blue-soft); border-radius: 12px; overflow: hidden; margin: 12px 0 8px; }
+    .progress-bar-fill { height: 100%; background: var(--gold-grad); border-radius: 12px; transition: width 0.4s ease; }
+    .due-trigger-badge { cursor: pointer; background: #FDE8E8; color: var(--red); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1.5px solid #F8B4B4; display: inline-block; }
+
+    .avatar-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); }
+    .avatar-fallback { width: 64px; height: 64px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 24px; font-weight: 800; border: 2.5px solid var(--gold); }
+    .profile-row { display: flex; align-items: center; gap: 18px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    .form-grid .wide { grid-column: 1/-1; }
+    .message { font-size: 14px; margin-top: 10px; color: var(--red); font-weight: 600; }
+    .message.success-text { color: var(--green); }
+
+    /* Modals & Drawers */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(7, 46, 23, 0.55);
+      backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #FFF; border-radius: 22px; max-width: 620px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 24px; border: 1px solid var(--line);
+    }
+    .more-menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .more-menu-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px 10px; border-radius: 16px; border: 1.5px solid var(--line);
+      background: #F8FCF9; color: var(--blue); font-weight: 700; font-size: 13px; gap: 6px; text-align: center;
+    }
+    .more-menu-btn span.icon { font-size: 24px; }
+
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      background: var(--blue-dark); color: #FFF; border: 1.5px solid var(--gold);
+      padding: 12px 24px; border-radius: 35px; z-index: 10000; font-weight: 600; font-size: 14px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3); max-width: 90vw; text-align: center;
+    }
+    .global-loader {
+      position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: rgba(7, 46, 23, 0.45); backdrop-filter: blur(3px);
+    }
+    .loader-card { min-width: 240px; padding: 28px; border-radius: 22px; background: #FFF; text-align: center; border: 1px solid var(--line); }
+    .loader-spinner {
+      width: 44px; height: 44px; margin: 0 auto 14px; border: 4px solid var(--blue-soft);
+      border-top-color: var(--blue); border-right-color: var(--gold); border-radius: 50%; animation: qia-spin 0.8s linear infinite;
+    }
+    @keyframes qia-spin { to { transform: rotate(360deg); } }
+
+    .member-select-box { border: 1.5px solid #C6DBC9; border-radius: 12px; max-height: 200px; overflow-y: auto; padding: 10px 14px; background: #FFF; margin-top: 6px; }
+    .member-select-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #EDF5EF; font-size: 14px; }
+    .member-select-item input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+
+    .perm-grid-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .perm-grid-table th, .perm-grid-table td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    .perm-grid-table th { background: #F5FAF7; color: var(--blue); }
+    .perm-grid-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
+
+    /* Master Admin analytics dashboard */
+    .admin-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-radius:22px;background:linear-gradient(120deg,#09381D,#176B3A);color:#fff;margin-bottom:20px;box-shadow:0 12px 28px rgba(13,74,39,.14)}
+    .admin-hero h2{margin:0;font-size:24px}.admin-hero p{margin:4px 0 0;color:#DCEEE3;font-size:13px}
+    .admin-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
+    .admin-kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0;box-shadow:0 5px 18px rgba(13,74,39,.045);position:relative;overflow:hidden}
+    .admin-kpi:after{content:"";position:absolute;width:78px;height:78px;border-radius:50%;right:-24px;top:-28px;background:var(--tint,#EDF7F0)}
+    .admin-kpi-label{font-size:12px;color:var(--muted);font-weight:700;position:relative;z-index:1}.admin-kpi-value{font-size:clamp(19px,2vw,27px);font-weight:800;color:var(--blue);margin-top:8px;position:relative;z-index:1;overflow-wrap:anywhere}.admin-kpi-note{font-size:11px;color:var(--muted);margin-top:3px;position:relative;z-index:1}
+    .admin-analytics-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr);gap:16px;margin-bottom:16px}
+    .admin-chart-card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px;box-shadow:0 5px 18px rgba(13,74,39,.04);min-width:0}
+    .admin-chart-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 16px;color:var(--blue);font-size:16px;font-weight:800}.admin-chart-sub{font-size:11px;color:var(--muted);font-weight:500}
+    .bar-chart{height:205px;display:flex;align-items:flex-end;gap:clamp(7px,1.4vw,16px);padding:12px 4px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent 49px,#EBF3EE 50px)}
+    .bar-item{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.bar-value{font-size:10px;color:var(--muted);white-space:nowrap}.bar-fill{width:min(100%,34px);min-height:3px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#259050,#0D4A27);box-shadow:0 3px 8px rgba(13,74,39,.15)}.bar-label{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .donut-layout{display:flex;align-items:center;gap:18px;min-height:205px}.donut{width:148px;height:148px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#137333 0 var(--paid),#D9AA4E var(--paid) var(--pending),#E7F0EA var(--pending) 100%);position:relative}.donut:before{content:"";position:absolute;inset:18px;background:#fff;border-radius:50%}.donut-center{position:relative;text-align:center}.donut-center strong{display:block;font-size:24px;color:var(--blue)}.donut-center span{font-size:10px;color:var(--muted)}
+    .legend{display:grid;gap:12px;min-width:0}.legend-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.legend-dot{width:9px;height:9px;border-radius:50%;flex:none}.legend-row b{margin-left:auto;color:var(--ink);white-space:nowrap}
+    .admin-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}.mini-track{height:10px;background:#EBF4EE;border-radius:20px;overflow:hidden;margin:8px 0 5px}.mini-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#259050,#0D4A27)}.category-row{margin:12px 0}.category-head{display:flex;justify-content:space-between;gap:10px;font-size:12px}.admin-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#FFF9EB;border:1px solid #F3DCAA;border-radius:14px;margin:0 0 16px}.admin-alert b{color:#8E6319}
+
+    /* Member Dashboard */
+    .member-profile-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:19px;background:linear-gradient(110deg,#fff,#EDF7F0);border:1px solid var(--line);margin-bottom:16px}
+    .member-profile-hero .avatar-photo,.member-profile-hero .avatar-fallback{width:72px;height:72px;flex:none}
+    .member-profile-copy{min-width:0;flex:1}.member-profile-copy h2{font-size:19px;margin:0;color:var(--blue)}.member-profile-copy p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .member-profile-id{font-size:12px;font-weight:800;color:var(--blue);background:#E0F2E6;border:1px solid #B7DEC5;padding:7px 11px;border-radius:10px;white-space:nowrap}
+    .member-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+    .member-kpi{min-width:0;min-height:112px;padding:14px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(13,74,39,.045);display:flex;flex-direction:column;justify-content:space-between}
+    .member-kpi-top{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.35}
+    .member-kpi-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#EDF7F0;font-size:16px;flex:0 0 auto}
+    .member-kpi-value{font-size:clamp(17px,2vw,23px);font-weight:800;color:var(--blue);line-height:1.2;overflow-wrap:anywhere}
+    .member-kpi.due{background:#fff8f7;border-color:#f5d7d4}.member-kpi.due .member-kpi-icon{background:#fde8e6}.member-kpi.due .member-kpi-value{color:#b42318}
+    .member-kpi.own{background:#f4fbf6;border-color:#d8eddf}.member-kpi.own .member-kpi-icon{background:#e0f3e6}.member-kpi.own .member-kpi-value{color:#137333}
+    .member-kpi.fund{background:#fffaf0;border-color:#f1e3bf}.member-kpi.fund .member-kpi-icon{background:#fff0c9}.member-kpi.fund .member-kpi-value{color:#8E6319}
+    .member-kpi.balance{background:#F1F9F4;border-color:#CDE7D6}.member-kpi.balance .member-kpi-icon{background:#DCF0E3}
+    .member-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+    .member-section-title h3{font-size:16px;color:var(--blue);margin:0}.member-section-title span{font-size:11px;color:var(--muted)}
+    .member-due-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+    .member-due-grid .due-card{padding:15px;border-radius:15px;min-height:145px;min-width:0}
+    .member-due-grid .due-card.monthly{grid-column:1/-1}
+    .member-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px rgba(13,74,39,.04);min-width:0}
+    .member-recent-panel{margin-top:16px}
+    .member-recent-list{display:flex;flex-direction:column;gap:0}
+    .member-recent-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #EBF4EE;font-size:12px}
+    .member-recent-row:last-child{border-bottom:0}.member-recent-name{font-weight:600;color:var(--ink)}.member-recent-date{font-size:10px;color:var(--muted)}
+    .member-empty{font-size:12px;color:var(--muted);padding:20px 4px;text-align:center}
+
+    @media(max-width:1100px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-analytics-grid{grid-template-columns:1fr}}
+    @media(max-width:900px){
+      .sidebar { display: none !important; }
+      body.sidebar-collapsed { --sidebar-w: 260px; }
+      .sidebar-toggle { display:none !important; }
+      .bottom-nav { display: flex !important; }
+      .main-workspace { margin-left: 0; max-width: 100%; padding: 18px 14px 92px; }
+      .topbar { padding: 0 16px; height: 64px; }
+      .app-shell { padding-top: 64px; }
+      .nav-logo-wrap .app-real-logo { max-height: 36px; max-width: 195px; }
+      .login-logo-wrap .app-real-logo { max-height: 66px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px 16px; border-radius: 18px; }
+      .member-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:600px){
+      .admin-hero{padding:17px;border-radius:17px}.admin-hero h2{font-size:19px}
+      .admin-kpi-grid{gap:9px}.admin-kpi{padding:13px;border-radius:15px}.admin-kpi-value{font-size:18px}
+      .admin-mini-grid{grid-template-columns:1fr}.donut-layout{gap:12px}.donut{width:118px;height:118px}.donut:before{inset:15px}
+      .member-profile-hero{gap:10px;padding:13px}.member-profile-hero .avatar-photo,.member-profile-hero .avatar-fallback{width:58px;height:58px}
+      .member-profile-copy h2{font-size:16px}.member-profile-id{font-size:10px;padding:6px 8px}
+      .member-due-grid{grid-template-columns:1fr}.member-due-grid .due-card.monthly{grid-column:auto}
+      .member-kpi{padding:12px!important}.member-kpi-value{font-size:17px!important}
+      .member-recent-row{grid-template-columns:minmax(0,1fr) auto;gap:6px}.member-recent-row .member-recent-date{grid-column:1}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Login View -->
+    <section id="loginView" class="login-wrap">
+      <div class="app-logo-wrap login-logo-wrap">
+        <img id="loginLogoImg" class="app-real-logo" src="logo.png" alt="Quraish Investment Alliance" onerror="this.style.display='none';document.getElementById('loginBrandFallback').style.display='block';">
+        <div id="loginBrandFallback" style="display:none;text-align:center;">
+          <div style="font-size:30px;font-weight:800;color:var(--blue);letter-spacing:0.04em;">QURAISH</div>
+          <div style="font-size:13px;font-weight:700;color:var(--gold-dark);letter-spacing:0.14em;">INVESTMENT ALLIANCE</div>
+        </div>
+      </div>
+      <form id="loginForm" class="login-panel">
+        <h1>স্বাগতম</h1>
+        <p style="color:var(--muted);font-size:14px;margin:0 0 20px;">আপনার যেকোনো শেয়ার আইডি ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
+        <label>Member / Share ID<input id="loginId" autocomplete="username" required placeholder="উদাহরণ: QIA_01202601"></label>
+        <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="পাসওয়ার্ড লিখুন"></label>
+        <label class="remember-row"><input id="rememberMe" type="checkbox"> <span>এই ডিভাইসে লগইন মনে রাখুন</span></label>
+        <button class="btn primary full" type="submit">প্রবেশ করুন</button>
+        <div id="loginMessage" class="message"></div>
+      </form>
+      <div style="font-size:13px;color:var(--muted);margin-top:24px;font-weight:600;">
+        ঐক্যবদ্ধ বিনিয়োগ • হালাল প্রবৃদ্ধি • সমৃদ্ধ ভবিষ্যৎ
+      </div>
+    </section>
+
+    <!-- App Shell -->
+    <section id="appView" class="hidden">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggle" class="sidebar-toggle" type="button" title="Sidebar সংকুচিত/প্রসারিত করুন" aria-label="Toggle sidebar">☰</button>
+          <div class="app-logo-wrap nav-logo-wrap">
+            <img id="navLogoImg" class="app-real-logo" src="logo.png" alt="Quraish Investment Alliance" onerror="this.style.display='none';document.getElementById('navBrandFallback').style.display='block';">
+            <div id="navBrandFallback" style="display:none;font-size:17px;font-weight:800;color:var(--blue);">QURAISH <span style="color:var(--gold-dark);font-size:11px;">ALLIANCE</span></div>
+          </div>
+        </div>
+        <div>
+          <button id="logoutBtn" class="btn ghost" style="padding:7px 16px;font-weight:700;font-size:13px;">লগআউট</button>
+        </div>
+      </header>
+
+      <div class="app-shell">
+        <aside id="desktopSidebar" class="sidebar"></aside>
+        <main class="main-workspace">
+          <div id="noticeBannerArea"></div>
+          <div id="mustChangeNotice" class="card hidden" style="border-left:6px solid var(--gold);background:#FFF9EB;">
+            <b>নিরাপত্তা সতর্কতা:</b> আপনার প্রাথমিক পাসওয়ার্ডটি পরিবর্তন করে একটি নতুন পাসওয়ার্ড সেট করুন।
+          </div>
+          <div id="workspaceContent"></div>
+        </main>
+      </div>
+
+      <nav id="mobileBottomNav" class="bottom-nav"></nav>
+    </section>
+  </div>
+
+  <!-- Global Loader & Toast -->
+  <div id="globalLoader" class="global-loader hidden">
+    <div class="loader-card">
+      <div class="loader-spinner"></div>
+      <b style="color:var(--blue);font-size:16px;">অপেক্ষা করুন</b>
+      <p style="color:var(--muted);font-size:12px;margin:4px 0 0;">অনুরোধ প্রসেস করা হচ্ছে...</p>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Modals -->
+  <div id="dueModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;color:var(--blue);font-size:19px;">বকেয়া শেয়ারদের তালিকা</h3>
+        <button class="btn ghost" style="padding:6px 12px;" onclick="$('dueModal').classList.add('hidden')">বন্ধ</button>
+      </div>
+      <div id="dueModalContent"></div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;color:var(--blue);font-size:19px;">পেমেন্ট পর্যালোচনা ও অনুমোদন</h3>
+        <button class="btn ghost" style="padding:6px 12px;" onclick="$('reviewModal').classList.add('hidden')">বন্ধ</button>
+      </div>
+      <div id="reviewModalBody"></div>
+    </div>
+  </div>
+
+  <div id="permissionsModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;color:var(--blue);font-size:19px;">অ্যাক্সেস পারমিশন নির্ধারণ</h3>
+        <button class="btn ghost" style="padding:6px 12px;" onclick="$('permissionsModal').classList.add('hidden')">বন্ধ</button>
+      </div>
+      <div id="permModalBody"></div>
+    </div>
+  </div>
+
+  <div id="mobileMoreModal" class="modal-overlay hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-box" style="margin-top:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="margin:0;color:var(--blue);font-size:18px;">সকল মেনু ও অপশন</h3>
+        <button class="btn ghost" style="padding:5px 12px;" onclick="$('mobileMoreModal').classList.add('hidden')">বন্ধ</button>
+      </div>
+      <div id="mobileMoreGrid" class="more-menu-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🌐 আপনার নতুন Apps Script Web App Deploy-এর URL এখানে বসাবেন
+    // =========================================================================
+    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbxKaeEbVUUU0KNAivgyOAhZHjWzEq5ZInfJDEwXf7MeAQTZtbfqePG9f02_lvM6Tqw/exec";
+
+    let SESSION_TOKEN = '';
+    let CURRENT_ROLE = '';
+    let USER_PERMISSIONS = '';
+    let ACTIVE_MODE = 'MEMBER';
+    let APP_DATA = null;
+    let ACTIVE_SERVER_CALLS = 0;
+    const $ = id => document.getElementById(id);
+    const MONTH_NAMES = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+
+    function showGlobalLoader() { const el = $('globalLoader'); if (el) { ACTIVE_SERVER_CALLS++; el.classList.remove('hidden'); } }
+    function hideGlobalLoader() { ACTIVE_SERVER_CALLS = Math.max(0, ACTIVE_SERVER_CALLS - 1); if (ACTIVE_SERVER_CALLS === 0 && $('globalLoader')) $('globalLoader').classList.add('hidden'); }
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function money(n) { return '৳ ' + Number(n || 0).toLocaleString('en-BD', { maximumFractionDigits: 2 }); }
+    function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3200); }
+    function statusBadge(s) { return '<span class="badge ' + esc(s) + '">' + esc(s) + '</span>'; }
+    function showMessage(id, msg, success = false) { const el = $(id); if (el) { el.textContent = msg; el.className = 'message ' + (success ? 'success-text' : ''); } }
+    function memberPhotoHtml(url, name) {
+      const fallback = esc((name || 'Q').slice(0, 1));
+      if (!url) return '<div class="avatar-fallback">' + fallback + '</div>';
+      return '<img class="avatar-photo" src="' + esc(url) + '" alt="Photo" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=\\\'avatar-fallback\\\'>' + fallback + '</div>\'">';
+    }
+
+    function hasPerm(key) {
+      if (CURRENT_ROLE === 'ADMIN' || USER_PERMISSIONS === 'ALL') return true;
+      if (!USER_PERMISSIONS) return false;
+      let list = [];
+      try {
+        list = typeof USER_PERMISSIONS === 'string' && USER_PERMISSIONS.startsWith('[') ? JSON.parse(USER_PERMISSIONS) : (typeof USER_PERMISSIONS === 'string' ? USER_PERMISSIONS.split(',') : USER_PERMISSIONS);
+      } catch(e) { list = []; }
+      return list.includes(key);
+    }
+
+    function hasAnyAdminPerm() {
+      if (CURRENT_ROLE === 'ADMIN') return true;
+      const checkKeys = [
+        'payments_view','payments_edit','expenses_view','expenses_edit','reports_view',
+        'korje_view','korje_edit','demands_view','demands_edit','notices_view','notices_edit',
+        'members_view','members_edit','deposit_edit','password_edit'
+      ];
+      return checkKeys.some(k => hasPerm(k));
+    }
+
+    async function callServer(action, ...args) {
+      showGlobalLoader();
+      if (window.google && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (cb, val) => { if (settled) return; settled = true; hideGlobalLoader(); cb(val); };
+          google.script.run
+            .withSuccessHandler(r => finish(resolve, r))
+            .withFailureHandler(err => finish(reject, err || new Error('সার্ভার থেকে উত্তর পাওয়া যায়নি।')))[action](...args);
+        });
+      } else {
+        try {
+          const response = await fetch(APPS_SCRIPT_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: action, args: args })
+          });
+          const raw = await response.text();
+          hideGlobalLoader();
+          let data;
+          try { data = JSON.parse(raw); }
+          catch (parseErr) { return { ok: false, message: 'সার্ভারের উত্তর পড়া যাচ্ছে না। Apps Script Web App URL ও Deploy সেটিং যাচাই করুন।' }; }
+          if (!response.ok && data && typeof data === 'object') {
+            return { ok: false, message: data.message || ('HTTP সংযোগ সমস্যা (' + response.status + ')') };
+          }
+          return data;
+        } catch (err) {
+          hideGlobalLoader();
+          return { ok: false, message: 'সার্ভার সংযোগ সমস্যা: ' + err.message };
+        }
+      }
+    }
+
+    const sidebarToggle = $('sidebarToggle');
+    if (sidebarToggle) sidebarToggle.addEventListener('click', () => document.body.classList.toggle('sidebar-collapsed'));
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('loginMessage', '');
+      const id = $('loginId').value.trim();
+      const pass = $('loginPassword').value;
+      const remember = $('rememberMe').checked;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const r = await callServer('apiLogin', id, pass, remember);
+        if (!r || !r.ok || !r.token) { showMessage('loginMessage', (r && r.message) || 'লগইন সম্পন্ন হয়নি।'); return; }
+        if (remember) localStorage.setItem('qia_remember_token', r.token);
+        else localStorage.removeItem('qia_remember_token');
+        await enterApp(r);
+      } catch (err) {
+        showMessage('loginMessage', 'লগইন সংযোগে সমস্যা: ' + (err && err.message ? err.message : 'অনুগ্রহ করে আবার চেষ্টা করুন।'));
+      } finally { if (submitBtn) submitBtn.disabled = false; }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      const t = SESSION_TOKEN; SESSION_TOKEN = ''; CURRENT_ROLE = ''; USER_PERMISSIONS = '';
+      try { await callServer('apiLogout', t); } catch(e) {}
+      localStorage.removeItem('qia_remember_token');
+      $('appView').classList.add('hidden');
+      $('loginView').classList.remove('hidden');
+      $('loginPassword').value = '';
+    });
+
+    async function enterApp(r) {
+      SESSION_TOKEN = r.token;
+      CURRENT_ROLE = r.role;
+      USER_PERMISSIONS = r.permissions || '';
+      $('mustChangeNotice').classList.toggle('hidden', !r.mustChangePassword);
+
+      $('loginView').classList.add('hidden');
+      $('appView').classList.remove('hidden');
+
+      if (CURRENT_ROLE === 'ADMIN') {
+        ACTIVE_MODE = 'ADMIN';
+        await loadAdmin();
+      } else {
+        ACTIVE_MODE = 'MEMBER';
+        await loadMember();
+      }
+
+      if (r.mustChangePassword) openMemberSection('password', true);
+    }
+
+    window.addEventListener('load', async () => {
+      const token = localStorage.getItem('qia_remember_token');
+      if (!token) return;
+      try {
+        const r = await callServer('apiResumeRemembered', token);
+        if (r.ok) await enterApp(r);
+        else localStorage.removeItem('qia_remember_token');
+      } catch(e) {}
+    });
+
+    // ==========================================
+    // 📱 MEMBER NAVIGATION & MULTI-SHARE VIEWS
+    // ==========================================
+    async function loadMember() {
+      ACTIVE_MODE = 'MEMBER';
+      const r = await callServer('apiGetMemberDashboard', SESSION_TOKEN);
+      if (!r.ok) { toast(r.message); return; }
+      APP_DATA = r;
+
+      const area = $('noticeBannerArea');
+      if (r.notice) {
+        area.innerHTML = '<div class="notice-banner"><span style="background:var(--gold-grad);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;">📢 অফিশিয়াল নোটিশ</span><h3 style="margin:8px 0;">' + esc(r.notice.Title) + '</h3><p style="margin:0;color:#E5F3EB;">' + esc(r.notice.Content) + '</p></div>';
+      } else { area.innerHTML = ''; }
+
+      renderMemberNavigation();
+      openMemberSection('home');
+    }
+
+    function renderMemberNavigation() {
+      const showSubAdmin = hasAnyAdminPerm();
+
+      $('desktopSidebar').innerHTML =
+        '<div class="side-nav-group">' +
+          '<button class="side-btn active" data-sec="home" onclick="openMemberSection(\'home\')"><span>🏠</span> হোম ও শেয়ারসমূহ</button>' +
+          '<button class="side-btn" data-sec="pay" onclick="openMemberSection(\'pay\')"><span>💳</span> টাকা জমা দিন</button>' +
+          '<button class="side-btn" data-sec="history" onclick="openMemberSection(\'history\')"><span>📜</span> জমার ইতিহাস</button>' +
+          '<button class="side-btn" data-sec="password" onclick="openMemberSection(\'password\')"><span>🔐</span> পাসওয়ার্ড পরিবর্তন</button>' +
+          (showSubAdmin ? '<button class="side-btn gold-btn" onclick="switchToAdminView()"><span>🛡️</span> সাব-অ্যাডমিন প্যানেল</button>' : '') +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--muted);text-align:center;padding-top:16px;border-top:1px solid var(--line);">Quraish Investment Alliance</div>';
+
+      $('mobileBottomNav').innerHTML =
+        '<button class="bnav-item active" data-sec="home" onclick="openMemberSection(\'home\')"><span class="icon">🏠</span><span>হোম</span></button>' +
+        '<button class="bnav-item" data-sec="pay" onclick="openMemberSection(\'pay\')"><span class="icon">💳</span><span>জমা দিন</span></button>' +
+        '<button class="bnav-item" data-sec="history" onclick="openMemberSection(\'history\')"><span class="icon">📜</span><span>ইতিহাস</span></button>' +
+        (showSubAdmin ?
+          '<button class="bnav-item" onclick="switchToAdminView()"><span class="icon">🛡️</span><span>অ্যাডমিন</span></button>' :
+          '<button class="bnav-item" data-sec="password" onclick="openMemberSection(\'password\')"><span class="icon">🔐</span><span>পাসওয়ার্ড</span></button>');
+    }
+
+    function openMemberSection(sec, forcePass = false) {
+      document.querySelectorAll('.side-btn, .bnav-item').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+      const target = $('workspaceContent');
+      const r = APP_DATA;
+      const p = r.profile;
+      const sum = r.summary || {};
+      const shares = r.shares || [];
+      const dues = r.dues || {};
+      const hasPhoto = Boolean(p.Photo_URL && p.Photo_URL.trim());
+
+      if (sec === 'home') {
+        const shareCardsHtml = shares.map(sh => {
+          const hasDue = sh.Monthly_Due > 0;
+          const hasAdv = sh.Advance_Credit > 0;
+          return '<div class="share-card">' +
+            '<div class="share-card-head">' +
+              '<span class="share-no-pill">শেয়ার #' + sh.Share_No + '</span>' +
+              '<span class="share-id-text">' + esc(sh.Member_ID) + '</span>' +
+            '</div>' +
+            '<div class="share-metrics">' +
+              '<div><span style="color:var(--muted);">মোট জমা</span><br><b style="color:var(--blue);">' + money(sh.Own_Total) + '</b></div>' +
+              '<div><span style="color:var(--muted);">বকেয়া</span><br><b style="color:' + (hasDue ? 'var(--red)' : 'var(--green)') + ';">' + (hasDue ? money(sh.Monthly_Due) : '✓ পরিশোধিত') + '</b></div>' +
+              (hasAdv ? '<div style="grid-column:1/-1;color:var(--gold-dark);font-weight:700;">✨ অতিরিক্ত জমা: ' + money(sh.Advance_Credit) + '</div>' : '') +
+              (sh.Monthly_Offset > 0 ? '<div style="grid-column:1/-1;color:var(--green);font-size:11px;">✓ অতিরিক্ত জমা থেকে ' + money(sh.Monthly_Offset) + ' সমন্বয় হয়েছে</div>' : '') +
+            '</div>' +
+            '<button class="btn ' + (hasDue ? 'danger' : 'secondary') + '" style="padding:8px 12px;font-size:12px;" onclick="quickPayShare(\'' + esc(sh.Member_ID) + '\', ' + (hasDue ? sh.Monthly_Due : 5000) + ')">' +
+              (hasDue ? 'বকেয়া পরিশোধ করুন' : '＋ এই শেয়ারে জমা দিন') +
+            '</button>' +
+          '</div>';
+        }).join('');
+
+        const recentHtml = (r.payments || []).slice(0, 6).map(x =>
+          '<div class="member-recent-row"><div><div class="member-recent-name">' + esc(x.Member_ID) + ' (শেয়ার #' + (x.Share_No || 1) + ') • ' + esc(x.Payment_Type === 'MONTHLY' ? 'মাসিক জমা' : x.Payment_Type === 'EXTRA' ? 'অতিরিক্ত জমা' : x.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা' : x.Payment_Type) + '</div><div class="member-recent-date">' + esc(x.For_Month || x.Payment_Date || '-') + '</div></div><b>' + money(x.Amount || 0) + '</b><span class="badge ' + esc(x.Status) + '">' + esc(x.Status || '-') + '</span></div>'
+        ).join('') || '<div class="member-empty">কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি</div>';
+
+        target.innerHTML =
+          '<div class="member-profile-hero">' +
+            '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;">' +
+              memberPhotoHtml(p.Photo_URL, p.Full_Name) +
+              (!hasPhoto ?
+                '<button class="btn primary" style="font-size:11px;padding:6px 10px;" onclick="uploadOwnPhoto()">📷 ছবি আপলোড</button>' +
+                '<div style="font-size:10px;color:var(--muted);text-align:center;">ছবি শুধু একবার দেওয়া যাবে</div>'
+                : '') +
+            '</div>' +
+            '<div class="member-profile-copy">' +
+              '<h2>আসসালামু আলাইকুম</h2>' +
+              '<p style="font-size:16px;font-weight:800;color:var(--ink);">' + esc(p.Full_Name) + '</p>' +
+              '<p>মোট শেয়ার: <b style="color:var(--blue);">' + (sum.totalShares || 1) + 'টি</b> · মাসিক কিস্তি: <b>' + money(sum.totalMonthlyCommitment || 5000) + '</b></p>' +
+            '</div>' +
+            '<span class="member-profile-id">' + (sum.totalShares || 1) + ' শেয়ার</span>' +
+          '</div>' +
+
+          '<div class="member-kpi-grid">' +
+            '<div class="member-kpi due"><div class="member-kpi-top"><span class="member-kpi-icon">📅</span>মোট মাসিক বকেয়া</div><div class="member-kpi-value">' + (dues.monthly.isPaid ? '৳ ০' : money(dues.monthly.amount)) + '</div><div class="member-kpi-top">' + (dues.monthly.isPaid ? 'সকল শেয়ারের কিস্তি পরিশোধিত' : (dues.monthly.offsetApplied > 0 ? 'অতিরিক্ত থেকে ' + money(dues.monthly.offsetApplied) + ' সমন্বয় পর' : 'বকেয়া মাসিক কিস্তি')) + '</div></div>' +
+            '<div class="member-kpi own"><div class="member-kpi-top"><span class="member-kpi-icon">💳</span>আপনার মোট জমা</div><div class="member-kpi-value">' + money(r.ownTotal || 0) + '</div><div class="member-kpi-top">সকল শেয়ার মিলিয়ে অনুমোদিত</div></div>' +
+            '<div class="member-kpi fund"><div class="member-kpi-top"><span class="member-kpi-icon">✨</span>অতিরিক্ত / অগ্রিম জমা</div><div class="member-kpi-value">' + money(sum.totalAdvanceCredit || 0) + '</div><div class="member-kpi-top">পরবর্তী বকেয়া/করজে সমন্বয়যোগ্য</div></div>' +
+            '<div class="member-kpi balance"><div class="member-kpi-top"><span class="member-kpi-icon">🏦</span>অ্যালায়েন্স ব্যালেন্স</div><div class="member-kpi-value">' + money(r.currentBalance || 0) + '</div><div class="member-kpi-top">মোট তহবিল ' + money(r.organizationTotal || 0) + '</div></div>' +
+          '</div>' +
+
+          '<div class="member-section-title"><h3>আপনার শেয়ারসমূহ (' + shares.length + 'টি)</h3><span>প্রতিটি শেয়ারের আলাদা হিসাব</span></div>' +
+          '<div class="shares-grid">' + shareCardsHtml + '</div>' +
+
+          '<div class="member-section-title"><h3>সমন্বিত বকেয়া ও পরিশোধ</h3><span>Payment summary</span></div>' +
+          '<div class="member-due-grid">' +
+            '<div class="due-card ' + (dues.monthly.isPaid ? 'paid' : 'monthly') + '"><div><b style="font-size:14px;' + (dues.monthly.isPaid ? 'color:var(--green);' : 'color:var(--red);') + '">' + (dues.monthly.isPaid ? '✓ মাসিক পেমেন্ট সম্পন্ন' : 'মোট বকেয়া মাসিক পেমেন্ট') + '</b><div style="font-size:22px;font-weight:800;margin:6px 0;">' + (dues.monthly.isPaid ? '৳ ০' : money(dues.monthly.amount)) + '</div><div style="font-size:11px;color:var(--muted);">' + (dues.monthly.isPaid ? 'সব শেয়ারের ' + esc(dues.monthly.monthStr) + ' পর্যন্ত পরিশোধিত' : 'চলমান হিসাব: ' + esc(dues.monthly.monthStr) + ' · শেষ তারিখ ' + esc(dues.monthly.deadline)) + '</div>' + (dues.monthly.offsetApplied > 0 ? '<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px;">অতিরিক্ত জমা থেকে ' + money(dues.monthly.offsetApplied) + ' সমন্বয় করা হয়েছে</div>' : '') + '</div>' + (!dues.monthly.isPaid ? '<button class="btn danger" style="padding:8px 12px;margin-top:10px;font-size:12px;" onclick="quickPay(\'MONTHLY\')">বকেয়া শেয়ার পরিশোধ করুন</button>' : '') + '</div>' +
+            (dues.extra ? '<div class="due-card extra"><div><b style="font-size:14px;color:var(--gold-dark);">অতিরিক্ত জমার ডিউ</b><div style="font-size:22px;font-weight:800;margin:6px 0;color:var(--gold-dark);">' + money(dues.extra.totalAmount || dues.extra.amount) + '</div><div style="font-size:12px;"><b>' + esc(dues.extra.title) + '</b></div><div style="font-size:11px;color:var(--red);margin-top:4px;">শেষ তারিখ: ' + esc(dues.extra.deadline) + '</div></div><button class="btn gold" style="padding:7px 11px;margin-top:10px;font-size:12px;" onclick="quickPay(\'EXTRA\', ' + dues.extra.amount + ', \'' + esc(dues.extra.memberId || '') + '\', \'' + esc(dues.extra.demandId) + '\')">জমা দিন</button></div>' : '') +
+            (dues.korje ? '<div class="due-card ' + (dues.korje.isPaid ? 'paid' : 'korje') + '"><div><b style="font-size:14px;color:var(--blue);">' + (dues.korje.isPaid ? '✓ ইনস্টলমেন্ট সম্পন্ন' : 'করজে হাসানা ইনস্টলমেন্ট') + '</b><div style="font-size:22px;font-weight:800;margin:6px 0;">' + (dues.korje.isPaid ? '৳ ০' : money(dues.korje.monthlyInstallment)) + '</div><div style="font-size:11px;color:var(--muted);">শেয়ার: ' + esc(dues.korje.memberId || '') + ' · শেষ তারিখ: ' + esc(dues.korje.deadline || dues.korje.installmentDay) + '</div><div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:4px;">নিট অবশিষ্ট: ' + money(dues.korje.remaining) + (dues.korje.offsetApplied > 0 ? ' (অতিরিক্ত থেকে ' + money(dues.korje.offsetApplied) + ' বিয়োগ)' : '') + '</div></div>' + (!dues.korje.isPaid ? '<button class="btn primary" style="padding:7px 11px;margin-top:10px;font-size:12px;" onclick="quickPay(\'INSTALLMENT\', ' + dues.korje.monthlyInstallment + ', \'' + esc(dues.korje.memberId || '') + '\', \'' + esc(dues.korje.korjeId) + '\')">ইনস্টলমেন্ট দিন</button>' : '') + '</div>' : '') +
+          '</div>' +
+
+          '<div class="member-panel member-recent-panel"><h3 style="margin:0 0 12px;color:var(--blue);font-size:16px;">🧾 সাম্প্রতিক পেমেন্ট</h3><div class="member-recent-list">' + recentHtml + '</div></div>' +
+
+          '<div class="member-section-title"><h3>অ্যালায়েন্সের আর্থিক সারসংক্ষেপ</h3><span>Alliance overview</span></div>' +
+          '<div class="member-kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">' +
+            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">🏦</span>মোট তহবিল জমা</div><div class="member-kpi-value">' + money(r.organizationTotal || 0) + '</div></div>' +
+            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">💸</span>অ্যালায়েন্সের মোট খরচ</div><div class="member-kpi-value" style="color:var(--red);">' + money(r.organizationExpense || 0) + '</div></div>' +
+          '</div>';
+      }
+
+      if (sec === 'pay') {
+        const now = new Date();
+        const billRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const currentYear = billRef.getFullYear();
+        const currentMonthIdx = billRef.getMonth();
+        const todayStr = now.toISOString().split('T')[0];
+
+        const pickerRows = shares.map(sh => {
+          const suggestedAmt = sh.Monthly_Due > 0 ? Math.min(sh.Monthly_Due, 5000) : 5000;
+          return '<div class="share-pick-row">' +
+            '<input type="checkbox" class="pay-share-cb" data-mid="' + esc(sh.Member_ID) + '" checked onchange="recalcSharePayTotal()">' +
+            '<div>' +
+              '<div style="font-size:13px;font-weight:700;color:var(--blue);">শেয়ার #' + sh.Share_No + ' (' + esc(sh.Member_ID) + ')</div>' +
+              '<div style="font-size:11px;color:var(--muted);">বকেয়া: <b style="color:' + (sh.Monthly_Due > 0 ? 'var(--red)' : 'var(--green)') + ';">' + money(sh.Monthly_Due) + '</b>' + (sh.Advance_Credit > 0 ? ' · অতিরিক্ত: ' + money(sh.Advance_Credit) : '') + '</div>' +
+            '</div>' +
+            '<input type="number" class="share-amt-input" data-mid="' + esc(sh.Member_ID) + '" value="' + suggestedAmt + '" min="0" step="1" oninput="recalcSharePayTotal()">' +
+          '</div>';
+        }).join('');
+
+        target.innerHTML =
+          '<div class="card" style="border-top:5px solid var(--blue);">' +
+            '<h3 style="margin:0 0 16px;color:var(--blue);">নতুন পেমেন্ট আবেদন</h3>' +
+            '<form id="paymentSubmitForm" class="form-grid">' +
+              '<label>পেমেন্টের ধরণ' +
+                '<select name="paymentType" id="payTypeSelect" onchange="togglePaymentTypeFields(\'member\')" required>' +
+                  '<option value="MONTHLY">মাসিক পেমেন্ট (৫,০০০ ৳ / শেয়ার)</option>' +
+                  '<option value="EXTRA">সাধারণ বা অতিরিক্ত জমা</option>' +
+                  '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' +
+                '</select>' +
+              '</label>' +
+              '<label>সর্বমোট জমার পরিমাণ (৳)<input name="amount" id="payAmountInput" type="number" step="0.01" min="1" readonly style="background:#EDF7F0;font-weight:800;color:var(--blue);"></label>' +
+
+              '<div class="wide">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">' +
+                  '<label style="margin:0;">কোন কোন শেয়ারের টাকা জমা দিচ্ছেন?</label>' +
+                  '<label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--blue);cursor:pointer;"><input type="checkbox" id="paySelectAllShares" checked onchange="toggleAllPayShares(this)" style="width:16px;height:16px;margin:0;"> সবগুলো শেয়ার</label>' +
+                '</div>' +
+                '<div class="share-pay-picker">' + pickerRows + '</div>' +
+                '<div class="input-subtext">একসাথে এক বা একাধিক শেয়ার সিলেক্ট করে একটি ট্রানজেকশন আইডি দিয়ে জমা দিতে পারবেন।</div>' +
+              '</div>' +
+
+              '<label id="memberForMonthGroup">কোন মাসের পেমেন্ট' +
+                '<div style="display:flex;gap:8px;margin-top:6px;">' +
+                  '<select id="payMonthSelect" style="margin-top:0;">' + MONTH_NAMES.map((m, idx) => '<option value="' + m + '" ' + (idx === currentMonthIdx ? 'selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+                  '<select id="payYearSelect" style="margin-top:0;">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
+                '</div>' +
+              '</label>' +
+              '<label>পেমেন্ট মেথড<select name="method" required><option value="">সিলেক্ট করুন</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option><option value="Bank">Bank Deposit</option><option value="Cash">Cash (নগদ)</option></select></label>' +
+              '<label class="wide">Transaction ID / রসিদ নম্বর<input name="transactionId" required placeholder="যেমন: TR984X72"></label>' +
+              '<label>টাকা পাঠানোর তারিখ<input name="paymentDate" type="date" value="' + todayStr + '" max="' + todayStr + '" required></label>' +
+              '<input type="hidden" name="refId" id="payRefIdHidden">' +
+              '<div class="wide" style="margin-top:14px;"><button class="btn primary full" type="submit">আবেদন সম্পন্ন করুন</button><div id="paymentFormMsg" class="message"></div></div>' +
+            '</form>' +
+          '</div>';
+
+        recalcSharePayTotal();
+
+        $('paymentSubmitForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const shareAllocations = [];
+          document.querySelectorAll('.pay-share-cb:checked').forEach(cb => {
+            const mid = cb.dataset.mid;
+            const amtEl = document.querySelector('.share-amt-input[data-mid="' + mid + '"]');
+            const amt = Number(amtEl ? amtEl.value : 0);
+            if (amt > 0) shareAllocations.push({ memberId: mid, amount: amt });
+          });
+
+          if (!shareAllocations.length) {
+            showMessage('paymentFormMsg', 'কমপক্ষে একটি শেয়ার ও সঠিক টাকার অঙ্ক নির্বাচন করুন।');
+            return;
+          }
+
+          const f = new FormData(e.target);
+          const pType = $('payTypeSelect').value;
+          const payload = Object.fromEntries(f);
+          payload.shareAllocations = shareAllocations;
+          payload.forMonth = pType === 'MONTHLY' ? ($('payMonthSelect').value.trim() + ' ' + $('payYearSelect').value.trim()) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+
+          const res = await callServer('apiSubmitPayment', SESSION_TOKEN, payload);
+          showMessage('paymentFormMsg', res.message, res.ok);
+          if (res.ok) { toast(res.message); setTimeout(() => loadMember(), 1200); }
+        });
+      }
+
+      if (sec === 'history') {
+        target.innerHTML = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h3 style="margin:0;color:var(--blue);">সকল শেয়ারের জমার ইতিহাস</h3><button class="btn ghost" style="padding:6px 12px;" onclick="loadMember()">🔄 রিফ্রেশ</button></div>' + paymentTable(r.payments, false) + '</div>';
+      }
+
+      if (sec === 'password') {
+        target.innerHTML =
+          '<div class="card" style="border-top:5px solid var(--gold);">' +
+            '<h3 style="margin:0 0 16px;color:var(--blue);">পাসওয়ার্ড পরিবর্তন করুন</h3>' +
+            '<form id="userPassChangeForm" class="form-grid">' +
+              '<label>বর্তমান পাসওয়ার্ড<input name="oldPassword" type="password" required></label>' +
+              '<label>নতুন পাসওয়ার্ড (কমপক্ষে ১০ অক্ষর)<input name="newPassword" type="password" minlength="10" required></label>' +
+              '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">পাসওয়ার্ড আপডেট করুন</button><div id="passChangeMsg" class="message"></div></div>' +
+            '</form>' +
+          '</div>';
+
+        $('userPassChangeForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target);
+          const res = await callServer('apiChangePassword', SESSION_TOKEN, f.get('oldPassword'), f.get('newPassword'));
+          showMessage('passChangeMsg', res.message, res.ok);
+          if (res.ok) { toast(res.message); $('mustChangeNotice').classList.add('hidden'); setTimeout(() => openMemberSection('home'), 1500); }
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAllPayShares(master) {
+      document.querySelectorAll('.pay-share-cb').forEach(cb => cb.checked = master.checked);
+      recalcSharePayTotal();
+    }
+
+    function recalcSharePayTotal() {
+      let total = 0;
+      const cbs = document.querySelectorAll('.pay-share-cb');
+      let allChecked = cbs.length > 0;
+      cbs.forEach(cb => {
+        const mid = cb.dataset.mid;
+        const amtEl = document.querySelector('.share-amt-input[data-mid="' + mid + '"]');
+        if (cb.checked) {
+          if (amtEl) { amtEl.disabled = false; total += Number(amtEl.value || 0); }
+        } else {
+          allChecked = false;
+          if (amtEl) amtEl.disabled = true;
+        }
+      });
+      if ($('paySelectAllShares')) $('paySelectAllShares').checked = allChecked;
+      if ($('payAmountInput')) $('payAmountInput').value = total;
+    }
+
+    function quickPayShare(memberId, amount) {
+      openMemberSection('pay');
+      setTimeout(() => {
+        document.querySelectorAll('.pay-share-cb').forEach(cb => {
+          const isTarget = cb.dataset.mid === memberId;
+          cb.checked = isTarget;
+          if (isTarget && amount > 0) {
+            const amtEl = document.querySelector('.share-amt-input[data-mid="' + memberId + '"]');
+            if (amtEl) amtEl.value = amount;
+          }
+        });
+        recalcSharePayTotal();
+      }, 60);
+    }
+
+    function quickPay(type, amount = 0, targetMemberId = '', refId = '') {
+      openMemberSection('pay');
+      setTimeout(() => {
+        const typeEl = $('payTypeSelect');
+        if (typeEl) {
+          typeEl.value = type;
+          togglePaymentTypeFields('member');
+        }
+        if (targetMemberId) {
+          document.querySelectorAll('.pay-share-cb').forEach(cb => {
+            const isTarget = cb.dataset.mid === targetMemberId;
+            cb.checked = isTarget;
+            if (isTarget && amount > 0) {
+              const amtEl = document.querySelector('.share-amt-input[data-mid="' + targetMemberId + '"]');
+              if (amtEl) amtEl.value = amount;
+            }
+          });
+        } else if (type === 'MONTHLY' && APP_DATA && APP_DATA.shares) {
+          const anyDue = APP_DATA.shares.some(s => s.Monthly_Due > 0);
+          document.querySelectorAll('.pay-share-cb').forEach(cb => {
+            const sh = APP_DATA.shares.find(s => s.Member_ID === cb.dataset.mid);
+            if (!sh) return;
+            cb.checked = anyDue ? sh.Monthly_Due > 0 : true;
+            const amtEl = document.querySelector('.share-amt-input[data-mid="' + sh.Member_ID + '"]');
+            if (amtEl) amtEl.value = sh.Monthly_Due > 0 ? Math.min(sh.Monthly_Due, 5000) : 5000;
+          });
+        }
+        if (refId && $('payRefIdHidden')) $('payRefIdHidden').value = refId;
+        recalcSharePayTotal();
+      }, 60);
+    }
+
+    function togglePaymentTypeFields(context) {
+      const type = $(context === 'member' ? 'payTypeSelect' : 'admTypeSelect').value;
+      const monthGrp = $(context === 'member' ? 'memberForMonthGroup' : 'admForMonthGroup');
+
+      if (context === 'member') {
+        if (monthGrp) monthGrp.style.display = type === 'MONTHLY' ? 'block' : 'none';
+        if (type === 'MONTHLY' && APP_DATA && APP_DATA.shares) {
+          document.querySelectorAll('.share-amt-input').forEach(inp => {
+            const sh = APP_DATA.shares.find(s => s.Member_ID === inp.dataset.mid);
+            inp.value = (sh && sh.Monthly_Due > 0) ? Math.min(sh.Monthly_Due, 5000) : 5000;
+          });
+        } else if (type === 'EXTRA') {
+          document.querySelectorAll('.share-amt-input').forEach(inp => inp.value = '');
+        } else if (type === 'INSTALLMENT' && APP_DATA && APP_DATA.dues && APP_DATA.dues.korje) {
+          document.querySelectorAll('.pay-share-cb').forEach(cb => {
+            const isK = cb.dataset.mid === APP_DATA.dues.korje.memberId;
+            cb.checked = isK;
+            const inp = document.querySelector('.share-amt-input[data-mid="' + cb.dataset.mid + '"]');
+            if (inp) inp.value = isK ? APP_DATA.dues.korje.monthlyInstallment : 0;
+          });
+        }
+        recalcSharePayTotal();
+      } else {
+        const amtInput = $('admAmountInput');
+        if (type === 'MONTHLY') {
+          if (amtInput) amtInput.value = 5000;
+          if (monthGrp) monthGrp.style.display = 'block';
+        } else if (type === 'EXTRA') {
+          if (amtInput) amtInput.value = '';
+          if (monthGrp) monthGrp.style.display = 'none';
+        } else if (type === 'INSTALLMENT') {
+          if (monthGrp) monthGrp.style.display = 'none';
+        }
+      }
+    }
+
+    async function uploadOwnPhoto() {
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/jpeg,image/png,image/webp';
+      picker.onchange = async () => {
+        const file = picker.files && picker.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) { toast('ছবির সাইজ ২ MB-এর কম হতে হবে।'); return; }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const r = await callServer('apiMemberUploadPhoto', SESSION_TOKEN, { dataUrl: reader.result });
+          toast(r.message);
+          if (r.ok) loadMember();
+        };
+        reader.readAsDataURL(file);
+      };
+      picker.click();
+    }
+
+    function switchToAdminView() { loadAdmin(); }
+    function switchToMemberView() { loadMember(); }
+
+    // ==========================================
+    // 👑 MASTER ADMIN & SUB-ADMIN APP FLOW
+    // ==========================================
+    async function loadAdmin() {
+      ACTIVE_MODE = 'ADMIN';
+      const r = await callServer('apiGetAdminDashboard', SESSION_TOKEN);
+      if (!r.ok) { toast(r.message); return; }
+      APP_DATA = r;
+
+      $('noticeBannerArea').innerHTML = '';
+
+      const canPayments = hasPerm('payments_view') || hasPerm('payments_edit');
+      const canReports = hasPerm('reports_view');
+      const canExpenses = hasPerm('expenses_view') || hasPerm('expenses_edit');
+      const canKorje = hasPerm('korje_view') || hasPerm('korje_edit');
+      const canDemands = hasPerm('demands_view') || hasPerm('demands_edit');
+      const canNotices = hasPerm('notices_view') || hasPerm('notices_edit');
+      const canMembers = hasPerm('members_view') || hasPerm('members_edit');
+      const canDeposit = hasPerm('deposit_edit');
+      const canPassword = hasPerm('password_edit');
+
+      $('desktopSidebar').innerHTML =
+        '<div class="side-nav-group">' +
+          '<button class="side-btn active" data-tab="overview" onclick="adminTab(\'overview\')"><span>📊</span> ড্যাশবোর্ড হোম</button>' +
+          (canPayments ? '<button class="side-btn" data-tab="payments" onclick="adminTab(\'payments\')"><span>💳</span> পেমেন্ট আবেদন</button>' : '') +
+          (canExpenses ? '<button class="side-btn" data-tab="expenses" onclick="adminTab(\'expenses\')"><span>💸</span> খরচ ব্যবস্থাপনা</button>' : '') +
+          (canReports ? '<button class="side-btn" data-tab="reports" onclick="adminTab(\'reports\')"><span>📈</span> মাসিক/বার্ষিক রিপোর্ট</button>' : '') +
+          (canKorje ? '<button class="side-btn" data-tab="korje" onclick="adminTab(\'korje\')"><span>🤝</span> করজে হাসানা</button>' : '') +
+          (canDemands ? '<button class="side-btn" data-tab="demands" onclick="adminTab(\'demands\')"><span>🎯</span> অতিরিক্ত ডিউ</button>' : '') +
+          (canNotices ? '<button class="side-btn" data-tab="notices" onclick="adminTab(\'notices\')"><span>📢</span> নোটিশ বোর্ড</button>' : '') +
+          (canMembers ? '<button class="side-btn" data-tab="members" onclick="adminTab(\'members\')"><span>👥</span> শেয়ার ও পারমিশন</button>' : '') +
+          (canDeposit ? '<button class="side-btn" data-tab="deposit" onclick="adminTab(\'deposit\')"><span>💵</span> সরাসরি জমা</button>' : '') +
+          (canPassword ? '<button class="side-btn" data-tab="password" onclick="adminTab(\'password\')"><span>🔐</span> পাসওয়ার্ড রিসেট</button>' : '') +
+          (!r.isMasterAdmin ? '<button class="side-btn gold-btn" onclick="switchToMemberView()"><span>⬅️</span> মেম্বার মোড</button>' : '') +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--muted);text-align:center;padding-top:16px;border-top:1px solid var(--line);">' + (r.isMasterAdmin ? 'Master Admin' : 'Sub-Admin') + '</div>';
+
+      $('mobileBottomNav').innerHTML =
+        '<button class="bnav-item active" data-tab="overview" onclick="adminTab(\'overview\')"><span class="icon">📊</span><span>হোম</span></button>' +
+        (canPayments ? '<button class="bnav-item" data-tab="payments" onclick="adminTab(\'payments\')"><span class="icon">💳</span><span>পেমেন্ট</span></button>' : '') +
+        (canExpenses ? '<button class="bnav-item" data-tab="expenses" onclick="adminTab(\'expenses\')"><span class="icon">💸</span><span>খরচ</span></button>' : '') +
+        (canMembers ? '<button class="bnav-item" data-tab="members" onclick="adminTab(\'members\')"><span class="icon">👥</span><span>সদস্য</span></button>' : '') +
+        '<button class="bnav-item" onclick="openMobileMoreSheet()"><span class="icon">☰</span><span>আরও</span></button>';
+
+      $('mobileMoreGrid').innerHTML =
+        (canReports ? '<button class="more-menu-btn" onclick="adminTab(\'reports\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">📈</span>মাসিক/বার্ষিক রিপোর্ট</button>' : '') +
+        (canKorje ? '<button class="more-menu-btn" onclick="adminTab(\'korje\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🤝</span>করজে হাসানা</button>' : '') +
+        (canDemands ? '<button class="more-menu-btn" onclick="adminTab(\'demands\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🎯</span>অতিরিক্ত ডিউ</button>' : '') +
+        (canNotices ? '<button class="more-menu-btn" onclick="adminTab(\'notices\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">📢</span>নোটিশ বোর্ড</button>' : '') +
+        (canDeposit ? '<button class="more-menu-btn" onclick="adminTab(\'deposit\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">💵</span>সরাসরি জমা</button>' : '') +
+        (canPassword ? '<button class="more-menu-btn" onclick="adminTab(\'password\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🔐</span>পাসওয়ার্ড রিসেট</button>' : '') +
+        (!r.isMasterAdmin ? '<button class="more-menu-btn" style="background:var(--gold-light);" onclick="switchToMemberView();$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">⬅️</span>মেম্বার মোড</button>' : '') +
+        '<button class="more-menu-btn" onclick="loadAdmin();$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🔄</span>রিফ্রেশ ডেটা</button>';
+
+      adminTab('overview');
+    }
+
+    function openMobileMoreSheet() { $('mobileMoreModal').classList.remove('hidden'); }
+
+    function adminTab(tab) {
+      document.querySelectorAll('.side-btn, .bnav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const content = $('workspaceContent');
+
+      if (tab === 'overview') renderAdminOverview();
+      if (tab === 'payments') content.innerHTML = '<div class="card"><h3 style="margin:0 0 16px;color:var(--blue);">পেমেন্ট আবেদনের তালিকা</h3>' + paymentTable(APP_DATA.payments, true) + '</div>';
+      if (tab === 'reports') renderReportsTabInstant();
+      if (tab === 'expenses') renderExpensesTab();
+      if (tab === 'korje') renderKorjeTab();
+      if (tab === 'demands') renderDemandsTab();
+      if (tab === 'notices') renderNoticesTabInstant();
+      if (tab === 'members') content.innerHTML = adminMembersHtml();
+      if (tab === 'deposit') content.innerHTML = adminDepositHtml();
+      if (tab === 'password') content.innerHTML = adminPasswordResetHtml();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAdminOverview() {
+      const s = APP_DATA.stats || {};
+      const members = APP_DATA.members || [];
+      const payments = (APP_DATA.payments || []).filter(p => !p.Archived);
+      const ledger = APP_DATA.ledger || [];
+      const expenses = APP_DATA.expenses || [];
+      const active = members.filter(m => String(m.Status).toUpperCase() === 'ACTIVE');
+
+      const now = new Date();
+      const billRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const year = billRef.getFullYear(), month = billRef.getMonth();
+      const monthNamesShort = ['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'];
+
+      const paidCount = active.filter(m => Number(m.Monthly_Due || 0) === 0).length;
+      const dueCount = Math.max(0, active.length - paidCount);
+      const pending = payments.filter(p => p.Status === 'PENDING').length;
+      const approved = payments.filter(p => p.Status === 'APPROVED').length;
+      const totalIn = Number(s.organizationTotal || 0), totalOut = Number(s.organizationExpense || 0);
+
+      const barDates = Array.from({length: 6}, (_, i) => new Date(year, month - 5 + i, 1));
+      const barValues = barDates.map(d => ledger.filter(x => x.Year === d.getFullYear() && x.Month === d.getMonth()).reduce((a, x) => a + Number(x.Amount || 0), 0));
+      const maxIn = Math.max(1, ...barValues);
+      const monthlyChart = barDates.map((d, idx) => {
+        const v = barValues[idx];
+        return '<div class="bar-item"><span class="bar-value">' + (v ? money(v) : '—') + '</span><div class="bar-fill" style="height:' + Math.max(3, v / maxIn * 145) + 'px"></div><span class="bar-label">' + monthNamesShort[d.getMonth()] + '</span></div>';
+      }).join('');
+
+      const payRatio = active.length ? Math.round(paidCount / active.length * 100) : 0;
+      const pendingRatio = active.length ? Math.round(dueCount / active.length * 100) : 0;
+
+      const expCats = {};
+      expenses.forEach(e => { const k = e.Category || 'অন্যান্য'; expCats[k] = (expCats[k] || 0) + Number(e.Amount || 0); });
+      const cats = Object.entries(expCats).sort((a, b) => b[1] - a[1]).slice(0, 5), maxCat = Math.max(1, ...cats.map(x => x[1]));
+      const catHtml = cats.length ? cats.map(([k, v]) => '<div class="category-row"><div class="category-head"><span>' + esc(k) + '</span><b>' + money(v) + '</b></div><div class="mini-track"><span style="width:' + (v / maxCat * 100) + '%;background:linear-gradient(90deg,#D9AA4E,#8E6319)"></span></div></div>').join('') : '<p class="admin-chart-sub">এখনো খরচের তথ্য নেই</p>';
+
+      const payTypes = { MONTHLY: 0, EXTRA: 0, INSTALLMENT: 0 };
+      payments.filter(p => p.Status === 'APPROVED').forEach(p => { if (payTypes[p.Payment_Type] !== undefined) payTypes[p.Payment_Type] += Number(p.Amount || 0); });
+      const allType = Math.max(1, ...Object.values(payTypes));
+      const typeHtml = [['মাসিক জমা', payTypes.MONTHLY], ['অতিরিক্ত জমা', payTypes.EXTRA], ['করজে হাসানা', payTypes.INSTALLMENT]].map(([k, v], i) => '<div class="category-row"><div class="category-head"><span>' + k + '</span><b>' + money(v) + '</b></div><div class="mini-track"><span style="width:' + (v / allType * 100) + '%;background:' + (i === 1 ? 'linear-gradient(90deg,#D9AA4E,#8E6319)' : 'linear-gradient(90deg,#259050,#0D4A27)') + '"></span></div></div>').join('');
+
+      const recent = payments.slice(0, 7);
+      $('workspaceContent').innerHTML =
+        '<div class="admin-hero"><div><h2>' + (APP_DATA.isMasterAdmin ? 'Master Admin Dashboard' : 'Sub-Admin Dashboard') + '</h2><p>Quraish Investment Alliance-এর সামগ্রিক আর্থিক অবস্থা ও শেয়ার ব্যবস্থাপনা</p></div><button class="btn ghost" style="background:#ffffff18;color:#fff;border-color:#ffffff55" onclick="loadAdmin()">↻ রিফ্রেশ</button></div>' +
+        '<div class="admin-kpi-grid">' +
+          '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">মোট তহবিল জমা</div><div class="admin-kpi-value">' + money(totalIn) + '</div><div class="admin-kpi-note">অনুমোদিত ও পোস্টেড জমা</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">মোট খরচ</div><div class="admin-kpi-value" style="color:#bd423b">' + money(totalOut) + '</div><div class="admin-kpi-note">রেকর্ডকৃত ব্যয়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">বর্তমান ব্যালেন্স</div><div class="admin-kpi-value" style="color:#137333">' + money(s.currentBalance || 0) + '</div><div class="admin-kpi-note">জমা থেকে খরচ বাদে</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">সক্রিয় শেয়ার</div><div class="admin-kpi-value">' + active.length + ' টি</div><div class="admin-kpi-note">মোট নিবন্ধিত ' + members.length + ' টি</div></div>' +
+          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">হালনাগাদ শেয়ার</div><div class="admin-kpi-value" style="color:#137333">' + paidCount + ' টি</div><div class="admin-kpi-note">' + MONTH_NAMES[month] + ' পর্যন্ত পরিশোধিত</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">বকেয়া থাকা শেয়ার</div><div class="admin-kpi-value" style="color:#bd423b">' + dueCount + ' টি</div><div class="admin-kpi-note">সক্রিয় শেয়ারের মধ্যে</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">অপেক্ষমাণ আবেদন</div><div class="admin-kpi-value" style="color:#8E6319">' + pending + ' টি</div><div class="admin-kpi-note">অনুমোদনের অপেক্ষায়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">অনুমোদিত পেমেন্ট</div><div class="admin-kpi-value">' + approved + ' টি</div><div class="admin-kpi-note">মোট অনুমোদিত আবেদন</div></div>' +
+        '</div>' +
+        '<div class="admin-alert"><div><b>📌 ' + MONTH_NAMES[month] + ' ' + year + ' পর্যন্ত শেয়ার পেমেন্ট অবস্থা</b><div style="font-size:12px;color:#7C5815">' + paidCount + ' টি শেয়ার পরিশোধিত · ' + dueCount + ' টি শেয়ার বকেয়া</div></div><div style="font-size:24px;font-weight:800;color:#8E6319">' + payRatio + '%</div></div>' +
+        '<div class="admin-analytics-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">📈 ৬ মাসের জমার প্রবণতা <span class="admin-chart-sub">Ledger ভিত্তিক</span></h3><div class="bar-chart">' + monthlyChart + '</div></div>' +
+        '<div class="admin-chart-card"><h3 class="admin-chart-title">👥 শেয়ার পেমেন্ট অগ্রগতি</h3><div class="donut-layout"><div class="donut" style="--paid:' + payRatio + '%;--pending:' + (payRatio + pendingRatio) + '%"><div class="donut-center"><strong>' + payRatio + '%</strong><span>পরিশোধ হার</span></div></div><div class="legend"><div class="legend-row"><i class="legend-dot" style="background:#137333"></i>পরিশোধিত শেয়ার <b>' + paidCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#D9AA4E"></i>বকেয়া শেয়ার <b>' + dueCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#E7F0EA"></i>মোট সক্রিয় <b>' + active.length + ' টি</b></div></div></div></div></div>' +
+        '<div class="admin-mini-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">💸 খরচের খাতভিত্তিক চিত্র</h3>' + catHtml + '</div><div class="admin-chart-card"><h3 class="admin-chart-title">💰 জমার ধরন অনুযায়ী মোট</h3>' + typeHtml + '</div></div>' +
+        '<div class="admin-chart-card"><h3 class="admin-chart-title">🧾 সাম্প্রতিক পেমেন্ট আবেদন <span class="admin-chart-sub">সর্বশেষ ৭টি</span></h3>' + (recent.length ? paymentTable(recent, true) : '<p class="admin-chart-sub">কোনো পেমেন্ট রেকর্ড নেই</p>') + '</div>';
+    }
+
+    // Reports
+    function renderReportsTabInstant() {
+      const now = new Date();
+      const billRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const currentYear = billRef.getFullYear();
+      const currentMonth = billRef.getMonth();
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
+            '<h3 style="margin:0;color:var(--blue);font-size:20px;">📊 আর্থিক অ্যানালিটিক্স ও শেয়ার পেমেন্ট রিপোর্ট</h3>' +
+            '<div style="display:flex;gap:10px;">' +
+              '<select id="repY" onchange="computeReports()">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
+              '<select id="repM" onchange="computeReports()">' + MONTH_NAMES.map((m, idx) => '<option value="' + idx + '" ' + (idx === currentMonth ? 'selected' : '') + '>' + m + '</option>').join('') + '</select>' +
+            '</div>' +
+          '</div>' +
+          '<div id="repBody"></div>' +
+        '</div>';
+      computeReports();
+    }
+
+    function computeReports() {
+      const y = parseInt($('repY').value, 10);
+      const mIdx = parseInt($('repM').value, 10);
+      const targetMonthStr = MONTH_NAMES[mIdx] + ' ' + y;
+
+      const activeMembers = APP_DATA.members.filter(m => m.Status === 'ACTIVE');
+      let monthTotal = 0;
+      const paidMemberIds = new Set();
+      const totalPaidUpToMonth = Object.create(null);
+
+      (APP_DATA.payments || []).forEach(p => {
+        if (p.Status === 'APPROVED' && !p.Archived) {
+          const mid = String(p.Member_ID);
+          const pMonth = String(p.For_Month || '').trim();
+          const pDate = p.Payment_Date ? new Date(p.Payment_Date.split('/').reverse().join('-')) : null;
+          const dateMatch = pDate && !isNaN(pDate.getTime()) && (pDate.getFullYear() === y && pDate.getMonth() === mIdx);
+
+          if (pMonth === targetMonthStr || pMonth.indexOf(targetMonthStr) !== -1 || (!pMonth && dateMatch)) {
+            monthTotal += Number(p.Amount || 0);
+            if (p.Payment_Type === 'MONTHLY') paidMemberIds.add(mid);
+          }
+
+          if (p.Payment_Type === 'MONTHLY' || p.Payment_Type === 'EXTRA') {
+            totalPaidUpToMonth[mid] = (totalPaidUpToMonth[mid] || 0) + Number(p.Amount || 0);
+          }
+        }
+      });
+
+      const monthsRequiredFromStart = Math.max(0, (y - 2026) * 12 + mIdx + 1);
+      const requiredCumulative = monthsRequiredFromStart * 5000;
+
+      activeMembers.forEach(m => {
+        if ((totalPaidUpToMonth[m.Member_ID] || 0) >= requiredCumulative && requiredCumulative > 0) {
+          paidMemberIds.add(m.Member_ID);
+        }
+      });
+
+      const paidCount = activeMembers.filter(m => paidMemberIds.has(m.Member_ID)).length;
+      const dueCount = Math.max(0, activeMembers.length - paidCount);
+      const percentage = activeMembers.length ? Math.round((paidCount / activeMembers.length) * 100) : 0;
+      window.LATEST_DUE_MEMBERS = activeMembers.filter(m => !paidMemberIds.has(m.Member_ID));
+
+      const monthlyBreakdown = new Array(12).fill(0);
+      let yearTotal = 0;
+      (APP_DATA.ledger || []).forEach(row => {
+        if (row.Year === y && row.Month >= 0 && row.Month < 12) {
+          monthlyBreakdown[row.Month] += Number(row.Amount || 0);
+          yearTotal += Number(row.Amount || 0);
+        }
+      });
+
+      $('repBody').innerHTML =
+        '<div class="card" style="border-top:5px solid var(--blue);background:#FAFDFA;margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><b>' + targetMonthStr + '-এর জমার হিসাব</b><span style="font-size:22px;font-weight:700;color:var(--gold-dark);">' + money(monthTotal) + '</span></div>' +
+          '<div style="margin:16px 0 8px;"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>পরিশোধ হার: ' + percentage + '%</span><span>পরিশোধিত শেয়ার: ' + paidCount + ' / ' + activeMembers.length + ' টি</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + percentage + '%;"></div></div></div>' +
+          (dueCount > 0 ? '<div class="due-trigger-badge" onclick="showDueModal()">⚠️ বকেয়া থাকা শেয়ার: <b>' + dueCount + ' টি</b> (তালিকা দেখতে ক্লিক করুন)</div>' : '<span style="color:var(--green);font-weight:700;">✓ আলহামদুলিল্লাহ, এই মাসের সকল শেয়ারের পেমেন্ট সম্পন্ন!</span>') +
+        '</div>' +
+        '<div class="card" style="border-top:5px solid var(--gold);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><b>' + y + ' সালের বার্ষিক আয় বিবরণী (১২ মাস)</b><span style="font-size:22px;font-weight:700;color:var(--blue);">' + money(yearTotal) + '</span></div><div class="table-wrap"><table><thead><tr>' + MONTH_NAMES.map(m => '<th>' + m + '</th>').join('') + '</tr></thead><tbody><tr>' + monthlyBreakdown.map(amt => '<td>' + money(amt) + '</td>').join('') + '</tr></tbody></table></div></div>';
+    }
+
+    function showDueModal() {
+      const list = window.LATEST_DUE_MEMBERS || [];
+      $('dueModalContent').innerHTML = '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>মোট বকেয়া</th><th>মোবাইল</th></tr></thead><tbody>' +
+        list.map(m => '<tr><td><b>' + esc(m.Member_ID) + '</b></td><td>' + esc(m.Full_Name) + '</td><td>#' + (m.Share_No || 1) + '</td><td style="color:var(--red);font-weight:700;">' + money(m.Monthly_Due || 0) + '</td><td>' + (m.Mobile ? '📞 ' + esc(m.Mobile) : '-') + '</td></tr>').join('') +
+        '</tbody></table></div>';
+      $('dueModal').classList.remove('hidden');
+    }
+
+    // Expenses
+    function renderExpensesTab() {
+      const list = APP_DATA.expenses || [];
+      const totalExp = list.reduce((s, e) => s + Number(e.Amount || 0), 0);
+      const canEdit = hasPerm('expenses_edit');
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
+            '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">💸 খরচ ব্যবস্থাপনা</h3><div style="font-size:13px;color:var(--muted);">মোট খরচ: <b style="color:var(--red);font-size:16px;">' + money(totalExp) + '</b></div></div>' +
+            (canEdit ? '<button class="btn primary" onclick="showAddExpenseForm()">＋ নতুন খরচ এন্ট্রি করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '</div>' +
+          '<div id="expenseFormArea"></div>' +
+          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো খরচ এন্ট্রি করা হয়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr><th>আইডি</th><th>তারিখ</th><th>খাত / শিরোনাম</th><th>পরিমাণ</th><th>অনুমোদনকারী / প্রাপক</th><th>ভাউচার নং</th><th>মেথড</th><th>বিবরণ</th>' + (canEdit ? '<th>অ্যাকশন</th>' : '') + '</tr></thead><tbody>' +
+            list.map(e => '<tr><td><b>' + esc(e.Expense_ID) + '</b></td><td>' + esc(e.Expense_Date) + '</td><td><span style="font-weight:700;color:var(--blue);">' + esc(e.Category) + '</span></td><td><b style="color:var(--red);">' + money(e.Amount) + '</b></td><td>' + esc(e.Approved_By || '-') + '</td><td>' + esc(e.Voucher_No || '-') + '</td><td>' + esc(e.Payment_Method) + '</td><td><span style="font-size:12px;color:var(--muted);">' + esc(e.Description) + '</span></td>' + (canEdit ? '<td><button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteExpense(\'' + esc(e.Expense_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
+            '</tbody></table></div>') +
+        '</div>';
+    }
+
+    function showAddExpenseForm() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      $('expenseFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--red);background:#FFF9F9;margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--red);">নতুন খরচ এন্ট্রি ফর্ম</b><button class="btn ghost" onclick="$(\'expenseFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="newExpenseForm" class="form-grid">' +
+            '<label>খরচের পরিমাণ (৳)<input name="amount" type="number" step="0.01" min="1" required placeholder="টাকার অঙ্ক"></label>' +
+            '<label>খরচের তারিখ<input name="date" type="date" value="' + todayStr + '" required></label>' +
+            '<label>খরচের খাত / শিরোনাম<input name="category" required placeholder="যেমন: অফিস ভাড়া / প্রিন্টিং"></label>' +
+            '<label>প্রাপক / অনুমোদনকারী<input name="approvedBy" required placeholder="নাম লিখুন"></label>' +
+            '<label>ভাউচার / রসিদ নম্বর<input name="voucherNo" placeholder="মেমো বা ভাউচার নং"></label>' +
+            '<label>পেমেন্ট মেথড<select name="method"><option value="Cash">Cash (নগদ টাকা)</option><option value="Bank">Bank</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select></label>' +
+            '<label class="wide">খরচের বিস্তারিত বিবরণ<textarea name="description" rows="3" required placeholder="কী কারণে খরচ হলো বিস্তারিত লিখুন..."></textarea></label>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn danger" type="submit">খরচ সংরক্ষণ করুন</button> <div id="expenseMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('newExpenseForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const r = await callServer('apiAdminAddExpense', SESSION_TOKEN, Object.fromEntries(f));
+        showMessage('expenseMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); await loadAdmin(); adminTab('expenses'); }
+      });
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm('এই খরচের রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+      const r = await callServer('apiAdminDeleteExpense', SESSION_TOKEN, id);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('expenses'); }
+    }
+
+    // Korje Hasana
+    function renderKorjeTab() {
+      const list = APP_DATA.korjeList || [];
+      const canEdit = hasPerm('korje_edit');
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+            '<h3 style="margin:0;color:var(--blue);font-size:20px;">🤝 করজে হাসানা ও ইনস্টলমেন্ট পরিচালনা</h3>' +
+            (canEdit ? '<button class="btn primary" onclick="showAddKorjeForm()">＋ নতুন করজে হাসানা বরাদ্দ</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '</div>' +
+          '<div id="korjeFormArea"></div>' +
+          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কাউকে করজে হাসানা দেওয়া হয়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>মোট করজে হাসানা</th><th>মাসিক ইনস্টলমেন্ট</th><th>ইনস্টলমেন্ট তারিখ</th><th>আদায় হয়েছে</th><th>অবশিষ্ট বাকি</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
+            list.map(k => '<tr><td><b>' + esc(k.Member_ID) + '</b></td><td>' + money(k.Principal_Amount) + '</td><td>' + money(k.Monthly_Installment) + '</td><td>প্রতি মাসের ' + esc(k.Installment_Day) + ' তারিখ</td><td>' + money(k.Total_Paid) + '</td><td><b style="color:var(--red);">' + money(k.Remaining_Amount) + '</b></td><td>' + statusBadge(k.Status) + '</td></tr>').join('') +
+            '</tbody></table></div>') +
+        '</div>';
+    }
+
+    function showAddKorjeForm() {
+      $('korjeFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--blue);background:#F8FCF9;margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--blue);">নতুন করজে হাসানা বরাদ্দ ফর্ম</b><button class="btn ghost" onclick="$(\'korjeFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="newKorjeForm" class="form-grid">' +
+            '<label>সদস্য / শেয়ার নির্বাচন করুন<select name="memberId" required><option value="">সিলেক্ট করুন</option>' + APP_DATA.members.filter(m => m.Status === 'ACTIVE').map(m => '<option value="' + esc(m.Member_ID) + '">' + esc(m.Member_ID) + ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')</option>').join('') + '</select></label>' +
+            '<label>মোট করজে হাসানার পরিমাণ (৳)<input name="principal" type="number" step="0.01" min="1" required placeholder="যেমন: 50000"></label>' +
+            '<label>প্রতি মাসের ইনস্টলমেন্টের পরিমাণ (৳)<input name="installment" type="number" step="0.01" min="1" required placeholder="যেমন: 5000"></label>' +
+            '<label>প্রতি মাসের কত তারিখের মধ্যে পরিশোধ?<select name="installmentDay" required><option value="৫">৫ তারিখ</option><option value="১০" selected>১০ তারিখ</option><option value="১৫">১৫ তারিখ</option><option value="২০">২০ তারিখ</option></select></label>' +
+            '<label class="wide">পরিশোধের চূড়ান্ত শেষ তারিখ<input name="deadline" type="date"></label>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">বরাদ্দ নিশ্চিত করুন</button> <div id="korjeMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('newKorjeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const r = await callServer('apiAdminCreateKorjeHasana', SESSION_TOKEN, Object.fromEntries(f));
+        showMessage('korjeMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); await loadAdmin(); adminTab('korje'); }
+      });
+    }
+
+    // Demands
+    function renderDemandsTab() {
+      const list = APP_DATA.demandsList || [];
+      const canEdit = hasPerm('demands_edit');
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+            '<h3 style="margin:0;color:var(--blue);font-size:20px;">🎯 অতিরিক্ত জমার ডিউ জারি</h3>' +
+            (canEdit ? '<button class="btn primary" onclick="showAddDemandForm()">＋ নতুন অতিরিক্ত ডিউ জারি করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '</div>' +
+          '<div id="demandFormArea"></div>' +
+          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো বিশেষ অতিরিক্ত ডিউ জারি করা হয়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr><th>উদ্দেশ্য / শিরোনাম</th><th>পরিমাণ</th><th>ডেডলাইন</th><th>আওতাভুক্ত শেয়ার</th><th>স্ট্যাটাস</th>' + (canEdit ? '<th>অ্যাকশন</th>' : '') + '</tr></thead><tbody>' +
+            list.map(d => '<tr><td><b>' + esc(d.Title) + '</b></td><td>' + money(d.Amount) + '</td><td>' + esc(d.Deadline || '-') + '</td><td><span style="font-size:12px;color:var(--muted);">' + (d.Target_Members === 'ALL' ? 'সকল শেয়ার' : 'নির্দিষ্ট ' + d.Target_Members.split(',').length + ' টি') + '</span></td><td>' + statusBadge(d.Status) + '</td>' + (canEdit ? '<td><button class="btn ghost" style="padding:4px 8px;font-size:12px;" onclick="toggleDemand(\'' + esc(d.Demand_ID) + '\',\'' + (d.Status === 'ACTIVE' ? 'CLOSED' : 'ACTIVE') + '\')">' + (d.Status === 'ACTIVE' ? 'বন্ধ করুন' : 'সক্রিয় করুন') + '</button> <button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteDemand(\'' + esc(d.Demand_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
+            '</tbody></table></div>') +
+        '</div>';
+    }
+
+    function showAddDemandForm() {
+      const members = APP_DATA.members.filter(m => m.Status === 'ACTIVE');
+      $('demandFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--gold);background:#FFFDF8;margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--blue);">শেয়ারদের জন্য অতিরিক্ত ডিউ নির্ধারণ</b><button class="btn ghost" onclick="$(\'demandFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="newDemandForm" class="form-grid">' +
+            '<label class="wide">উদ্দেশ্য / ডিউ-এর শিরোনাম<input name="title" required placeholder="যেমন: বিশেষ বিনিয়োগ তহবিল সংগ্রহ"></label>' +
+            '<label>টাকার পরিমাণ (৳)<input name="amount" type="number" step="0.01" min="1" required placeholder="যেমন: 10000"></label>' +
+            '<label>পরিশোধের শেষ তারিখ (ডেডলাইন)<input name="deadline" type="date" required></label>' +
+            '<div class="wide">' +
+              '<label>কোন কোন শেয়ার এই ডিউ প্রদান করবে?' +
+                '<div style="margin:6px 0;"><label style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue);cursor:pointer;"><input type="checkbox" id="selectAllMembers" onchange="toggleSelectAllMembers(this)" checked> ☑️ সকল শেয়ার নির্বাচন করুন (Select All)</label></div>' +
+                '<div class="member-select-box">' +
+                  members.map(m => '<div class="member-select-item"><input type="checkbox" name="targetMemberIds" value="' + esc(m.Member_ID) + '" class="member-checkbox" checked> <span><b>' + esc(m.Member_ID) + '</b> — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')</span></div>').join('') +
+                '</div>' +
+                '<div class="input-subtext">কাউকে বাদ দিতে চাইলে তার পাশের টিক চিহ্নটি উঠিয়ে দিন।</div>' +
+              '</label>' +
+            '</div>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">ডিউ জারি করুন</button> <div id="demandMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      $('newDemandForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const checked = Array.from(document.querySelectorAll('.member-checkbox:checked')).map(c => c.value);
+        if (!checked.length) { alert('কমপক্ষে একটি শেয়ার সিলেক্ট করুন!'); return; }
+
+        const payload = Object.fromEntries(f);
+        payload.targetMembers = checked.length === members.length ? 'ALL' : checked.join(',');
+
+        const r = await callServer('apiAdminCreateSpecialDemand', SESSION_TOKEN, payload);
+        showMessage('demandMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); await loadAdmin(); adminTab('demands'); }
+      });
+    }
+
+    function toggleSelectAllMembers(master) { document.querySelectorAll('.member-checkbox').forEach(cb => cb.checked = master.checked); }
+
+    async function toggleDemand(id, status) {
+      const r = await callServer('apiAdminToggleDemand', SESSION_TOKEN, id, status);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('demands'); }
+    }
+
+    async function deleteDemand(id) {
+      if (!confirm('এই অতিরিক্ত ডিউ রেকর্ডটি মুছে ফেলতে চান?')) return;
+      const r = await callServer('apiAdminDeleteDemand', SESSION_TOKEN, id);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('demands'); }
+    }
+
+    // Notices
+    function renderNoticesTabInstant() {
+      const notices = APP_DATA.notices || [];
+      const canEdit = hasPerm('notices_edit');
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+            '<h3 style="margin:0;color:var(--blue);font-size:20px;">📢 নোটিশ বোর্ড ম্যানেজমেন্ট</h3>' +
+            (canEdit ? '<button class="btn primary" onclick="showCreateNoticeForm()">＋ নতুন নোটিশ জারি করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '</div>' +
+          '<div id="noticeFormArea"></div>' +
+          (!notices.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো নোটিশ প্রকাশিত হয়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr><th>শিরোনাম</th><th>বিবরণ</th><th>স্ট্যাটাস</th><th>মেয়াদ শেষ</th><th>তারিখ</th>' + (canEdit ? '<th>অ্যাকশন</th>' : '') + '</tr></thead><tbody>' +
+            notices.map(n => '<tr><td><b>' + esc(n.Title) + '</b></td><td>' + esc(n.Content) + '</td><td>' + statusBadge(n.Status) + '</td><td>' + esc(n.Expiry_Date || 'আজীবন') + '</td><td>' + esc(n.Created_At) + '</td>' + (canEdit ? '<td><button class="btn ghost" style="padding:4px 8px;font-size:12px;" onclick="toggleNotice(\'' + esc(n.Notice_ID) + '\',\'' + (n.Status === 'ACTIVE' ? 'HIDDEN' : 'ACTIVE') + '\')">' + (n.Status === 'ACTIVE' ? 'হাইড' : 'সক্রিয়') + '</button> <button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteNotice(\'' + esc(n.Notice_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
+            '</tbody></table></div>') +
+        '</div>';
+    }
+
+    function showCreateNoticeForm() {
+      $('noticeFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--gold);background:#FFFDF7;margin-bottom:24px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--blue);">নতুন নোটিশ জারি</b><button class="btn ghost" onclick="$(\'noticeFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="newNoticeForm" class="form-grid">' +
+            '<label class="wide">নোটিশের শিরোনাম<input name="title" required placeholder="শিরোনাম লিখুন"></label>' +
+            '<label class="wide">বিস্তারিত নোটিশ<textarea name="content" rows="4" required placeholder="বিস্তারিত বক্তব্য..."></textarea></label>' +
+            '<label>মেয়াদ উত্তীর্ণের তারিখ (ঐচ্ছিক)<input name="expiryDate" type="date"></label>' +
+            '<div class="wide" style="margin-top:14px;"><button c
