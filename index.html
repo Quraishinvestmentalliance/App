@@ -41,13 +41,11 @@
     button { cursor: pointer; }
     .hidden { display: none !important; }
 
-    /* Logo Rules */
     .app-logo-wrap { display: flex; align-items: center; justify-content: center; background: transparent !important; }
     .app-real-logo { display: block; max-width: 100%; height: auto; object-fit: contain; background: transparent !important; }
     .login-logo-wrap .app-real-logo { max-height: 86px; max-width: 340px; }
     .nav-logo-wrap .app-real-logo { max-height: 44px; max-width: 230px; }
 
-    /* Login Screen */
     .login-wrap {
       min-height: 100vh; display: flex; flex-direction: column;
       align-items: center; justify-content: center; padding: 28px 18px;
@@ -60,7 +58,6 @@
     }
     .login-panel h1 { margin: 0 0 6px; font-size: 26px; font-weight: 700; color: var(--blue); }
 
-    /* App Shell Layout */
     .topbar {
       height: 68px; background: #FFF; border-bottom: 2.5px solid var(--gold);
       display: flex; align-items: center; justify-content: space-between;
@@ -69,7 +66,6 @@
     }
     .app-shell { display: flex; min-height: 100vh; padding-top: 68px; }
 
-    /* Desktop Left Sidebar */
     .sidebar {
       width: var(--sidebar-w); background: #FFF; border-right: 1px solid var(--line);
       position: fixed; top: 68px; bottom: 0; left: 0; z-index: 120;
@@ -85,7 +81,6 @@
     .side-btn.active { background: var(--blue); color: #FFF; box-shadow: 0 4px 12px rgba(13, 74, 39, 0.2); }
     .side-btn.gold-btn { background: var(--gold-grad); color: #FFF; margin-top: 10px; }
 
-    /* Main Workspace */
     .main-workspace {
       flex: 1; margin-left: var(--sidebar-w); padding: 28px 32px 60px; max-width: calc(100% - var(--sidebar-w));
       transition: margin-left .22s ease, max-width .22s ease;
@@ -99,7 +94,6 @@
     .sidebar-toggle { display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:11px; border:1px solid var(--line); background:var(--blue-soft); color:var(--blue); font-size:18px; margin-right:12px; }
     .topbar-left { display:flex; align-items:center; gap:12px; min-width:0; }
 
-    /* Mobile Bottom Navigation Bar */
     .bottom-nav {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 68px;
       background: #FFF; border-top: 2px solid var(--gold); z-index: 160;
@@ -109,13 +103,12 @@
     .bnav-item {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: transparent; border: 0; color: var(--muted); font-size: 11px; font-weight: 600;
-      padding: 6px 8px; border-radius: 12px; flex: 1; gap: 3px;
+      padding: 6px 4px; border-radius: 12px; flex: 1; gap: 3px;
     }
     .bnav-item span.icon { font-size: 20px; line-height: 1; }
     .bnav-item.active { color: var(--blue); font-weight: 700; }
     .bnav-item.active span.icon { transform: scale(1.12); color: var(--gold-dark); }
 
-    /* Cards & UI */
     .card {
       background: var(--card-bg); border: 1px solid var(--line);
       border-radius: 20px; padding: 24px; margin-bottom: 20px;
@@ -153,7 +146,6 @@
     .due-card.korje { border-top: 5px solid #0D4A27; background: #F4FBF6; }
     .due-card.paid { border-top: 5px solid #137333; background: #F6FCF7; }
 
-    /* Share Cards & Picker */
     .shares-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .share-card {
       background: #FFF; border: 1.5px solid var(--line); border-radius: 16px; padding: 15px;
@@ -170,7 +162,14 @@
     .share-pick-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
     .share-amt-input { width: 110px !important; padding: 7px 10px !important; font-size: 14px !important; font-weight: 700; text-align: right; }
 
-    /* Tables */
+    .purchase-card {
+      border: 1.5px solid var(--gold); border-radius: 18px; padding: 20px; background: linear-gradient(120deg, #FFFDF8, #FFF);
+      margin-bottom: 16px; box-shadow: 0 5px 18px rgba(182, 132, 42, 0.08);
+    }
+    .purchase-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .purchase-stat { background: #F8FCF9; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+    .purchase-stat b { display: block; font-size: 16px; color: var(--blue); margin-top: 3px; }
+
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #FFF; }
     table { border-collapse: collapse; width: 100%; min-width: 780px; font-size: 14px; }
     th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--line); }
@@ -179,7 +178,7 @@
 
     .badge, .status-badge { display: inline-block; border-radius: 30px; padding: 4px 11px; font-size: 12px; font-weight: 700; }
     .badge.PENDING { background: #FFF4D6; color: #8F5B00; }
-    .badge.APPROVED, .status-badge.approved { background: #E6F4EA; color: #137333; }
+    .badge.APPROVED, .badge.PAID, .badge.COMPLETED, .status-badge.approved { background: #E6F4EA; color: #137333; }
     .badge.REJECTED { background: #FCE8E6; color: #C5221F; }
     .badge.ACTIVE { background: #E6F4EA; color: #137333; }
     .badge.INACTIVE { background: #F1F3F4; color: #5F6368; }
@@ -203,14 +202,13 @@
     .message { font-size: 14px; margin-top: 10px; color: var(--red); font-weight: 600; }
     .message.success-text { color: var(--green); }
 
-    /* Modals & Drawers */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 1000; background: rgba(7, 46, 23, 0.55);
       backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      background: #FFF; border-radius: 22px; max-width: 620px; width: 100%;
-      max-height: 85vh; overflow-y: auto; padding: 24px; border: 1px solid var(--line);
+      background: #FFF; border-radius: 22px; max-width: 780px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 24px; border: 1px solid var(--line);
     }
     .more-menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .more-menu-btn {
@@ -246,7 +244,6 @@
     .perm-grid-table th { background: #F5FAF7; color: var(--blue); }
     .perm-grid-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 
-    /* Master Admin analytics dashboard */
     .admin-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-radius:22px;background:linear-gradient(120deg,#09381D,#176B3A);color:#fff;margin-bottom:20px;box-shadow:0 12px 28px rgba(13,74,39,.14)}
     .admin-hero h2{margin:0;font-size:24px}.admin-hero p{margin:4px 0 0;color:#DCEEE3;font-size:13px}
     .admin-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
@@ -262,7 +259,6 @@
     .legend{display:grid;gap:12px;min-width:0}.legend-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.legend-dot{width:9px;height:9px;border-radius:50%;flex:none}.legend-row b{margin-left:auto;color:var(--ink);white-space:nowrap}
     .admin-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}.mini-track{height:10px;background:#EBF4EE;border-radius:20px;overflow:hidden;margin:8px 0 5px}.mini-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#259050,#0D4A27)}.category-row{margin:12px 0}.category-head{display:flex;justify-content:space-between;gap:10px;font-size:12px}.admin-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#FFF9EB;border:1px solid #F3DCAA;border-radius:14px;margin:0 0 16px}.admin-alert b{color:#8E6319}
 
-    /* Member Dashboard */
     .member-profile-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:19px;background:linear-gradient(110deg,#fff,#EDF7F0);border:1px solid var(--line);margin-bottom:16px}
     .member-profile-hero .avatar-photo,.member-profile-hero .avatar-fallback{width:72px;height:72px;flex:none}
     .member-profile-copy{min-width:0;flex:1}.member-profile-copy h2{font-size:19px;margin:0;color:var(--blue)}.member-profile-copy p{margin:2px 0 0;color:var(--muted);font-size:12px}
@@ -317,7 +313,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- Login View -->
     <section id="loginView" class="login-wrap">
       <div class="app-logo-wrap login-logo-wrap">
         <img id="loginLogoImg" class="app-real-logo" src="logo.png" alt="Quraish Investment Alliance" onerror="this.style.display='none';document.getElementById('loginBrandFallback').style.display='block';">
@@ -340,7 +335,6 @@
       </div>
     </section>
 
-    <!-- App Shell -->
     <section id="appView" class="hidden">
       <header class="topbar">
         <div class="topbar-left">
@@ -370,7 +364,6 @@
     </section>
   </div>
 
-  <!-- Global Loader & Toast -->
   <div id="globalLoader" class="global-loader hidden">
     <div class="loader-card">
       <div class="loader-spinner"></div>
@@ -380,7 +373,6 @@
   </div>
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Modals -->
   <div id="dueModal" class="modal-overlay hidden">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -411,6 +403,16 @@
     </div>
   </div>
 
+  <div id="portfolioModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 id="portfolioModalTitle" style="margin:0;color:var(--blue);font-size:19px;">সেলস পোর্টফোলিও বিস্তারিত</h3>
+        <button class="btn ghost" style="padding:6px 12px;" onclick="$('portfolioModal').classList.add('hidden')">বন্ধ</button>
+      </div>
+      <div id="portfolioModalBody"></div>
+    </div>
+  </div>
+
   <div id="mobileMoreModal" class="modal-overlay hidden" onclick="if(event.target===this)this.classList.add('hidden')">
     <div class="modal-box" style="margin-top:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -425,7 +427,7 @@
     // =========================================================================
     // 🌐 আপনার নতুন Apps Script Web App Deploy-এর URL এখানে বসাবেন
     // =========================================================================
-    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbzybMfapXl-j5KxvBoHciyQSDQxYiw4fSNmGg_y6b7Qgt3ELa7ED1sp3gvpjqYMNe4/exec";
+    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbwnE1bw-3sIT1t51om6ogZRI1W8OIxxQ1Tfyuq-BKoxQ6jzFODwV3fm7qqLwLvSMAI/exec";
 
     let SESSION_TOKEN = '';
     let CURRENT_ROLE = '';
@@ -448,6 +450,14 @@
       if (!url) return '<div class="avatar-fallback">' + fallback + '</div>';
       return '<img class="avatar-photo" src="' + esc(url) + '" alt="Photo" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<div class=\\\'avatar-fallback\\\'>' + fallback + '</div>\'">';
     }
+    function formatRemainingTime(days) {
+      if (!days || days <= 0) return 'সময় পূর্ণ হয়েছে';
+      const m = Math.floor(days / 30);
+      const d = days % 30;
+      if (m > 0 && d > 0) return m + ' মাস ' + d + ' দিন বাকি (' + days + ' দিন পর)';
+      if (m > 0) return m + ' মাস বাকি (' + days + ' দিন পর)';
+      return days + ' দিন বাকি';
+    }
 
     function hasPerm(key) {
       if (CURRENT_ROLE === 'ADMIN' || USER_PERMISSIONS === 'ALL') return true;
@@ -464,7 +474,7 @@
       const checkKeys = [
         'payments_view','payments_edit','expenses_view','expenses_edit','reports_view',
         'korje_view','korje_edit','demands_view','demands_edit','notices_view','notices_edit',
-        'members_view','members_edit','deposit_edit','password_edit'
+        'members_view','members_edit','deposit_edit','password_edit','investments_view','investments_edit'
       ];
       return checkKeys.some(k => hasPerm(k));
     }
@@ -589,6 +599,7 @@
         '<div class="side-nav-group">' +
           '<button class="side-btn active" data-sec="home" onclick="openMemberSection(\'home\')"><span>🏠</span> হোম ও শেয়ারসমূহ</button>' +
           '<button class="side-btn" data-sec="pay" onclick="openMemberSection(\'pay\')"><span>💳</span> টাকা জমা দিন</button>' +
+          '<button class="side-btn" data-sec="profits" onclick="openMemberSection(\'profits\')"><span>💰</span> অর্জিত মুনাফা</button>' +
           '<button class="side-btn" data-sec="history" onclick="openMemberSection(\'history\')"><span>📜</span> জমার ইতিহাস</button>' +
           '<button class="side-btn" data-sec="password" onclick="openMemberSection(\'password\')"><span>🔐</span> পাসওয়ার্ড পরিবর্তন</button>' +
           (showSubAdmin ? '<button class="side-btn gold-btn" onclick="switchToAdminView()"><span>🛡️</span> সাব-অ্যাডমিন প্যানেল</button>' : '') +
@@ -598,6 +609,7 @@
       $('mobileBottomNav').innerHTML =
         '<button class="bnav-item active" data-sec="home" onclick="openMemberSection(\'home\')"><span class="icon">🏠</span><span>হোম</span></button>' +
         '<button class="bnav-item" data-sec="pay" onclick="openMemberSection(\'pay\')"><span class="icon">💳</span><span>জমা দিন</span></button>' +
+        '<button class="bnav-item" data-sec="profits" onclick="openMemberSection(\'profits\')"><span class="icon">💰</span><span>মুনাফা</span></button>' +
         '<button class="bnav-item" data-sec="history" onclick="openMemberSection(\'history\')"><span class="icon">📜</span><span>ইতিহাস</span></button>' +
         (showSubAdmin ?
           '<button class="bnav-item" onclick="switchToAdminView()"><span class="icon">🛡️</span><span>অ্যাডমিন</span></button>' :
@@ -612,6 +624,8 @@
       const sum = r.summary || {};
       const shares = r.shares || [];
       const dues = r.dues || {};
+      const myPurchases = r.myPurchases || [];
+      const myProfits = r.myInvestmentProfits || [];
       const hasPhoto = Boolean(p.Photo_URL && p.Photo_URL.trim());
 
       if (sec === 'home') {
@@ -635,8 +649,37 @@
           '</div>';
         }).join('');
 
+        // শুধুমাত্র ক্রেতার প্রোফাইলেই তাঁর ক্রয়কৃত পণ্যের হিসাব দেখাবে
+        const purchasesSectionHtml = myPurchases.length ? (
+          '<div class="member-section-title"><h3>🛒 আপনার ক্রয়কৃত পণ্য ও কিস্তির হিসাব</h3><span>সেলস পোর্টফোলিও</span></div>' +
+          myPurchases.map(pf =>
+            '<div class="purchase-card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">' +
+                '<div>' +
+                  '<span class="share-no-pill">' + esc(pf.Invoice_No) + ' · ' + esc(pf.Portfolio_Title) + '</span>' +
+                  '<h3 style="margin:6px 0 2px;color:var(--blue);">' + esc(pf.Item_Description) + ' (' + esc(pf.Quantity) + ')</h3>' +
+                  '<div style="font-size:12px;color:var(--muted);">ক্রয়ের তারিখ: ' + esc(pf.Issue_Date) + ' · কিস্তি শেষ: <b>' + esc(pf.Maturity_Date) + '</b></div>' +
+                '</div>' +
+                statusBadge(pf.Status) +
+              '</div>' +
+              '<div class="purchase-meta-grid">' +
+                '<div class="purchase-stat">মোট বিক্রয় মূল্য<b>' + money(pf.Total_Price) + '</b></div>' +
+                '<div class="purchase-stat">মোট পরিশোধিত<b style="color:var(--green);">' + money(pf.Down_Payment + pf.Total_Installments_Paid) + '</b></div>' +
+                '<div class="purchase-stat">অবশিষ্ট বাকি<b style="color:var(--red);">' + money(pf.Amount_Due) + '</b></div>' +
+                '<div class="purchase-stat">মাসিক কিস্তি<b>' + money(pf.Monthly_Installment) + '</b></div>' +
+                '<div class="purchase-stat">কিস্তি সম্পন্ন<b>' + pf.paidInstallmentsCount + ' / ' + pf.Duration_Months + ' মাস</b></div>' +
+                '<div class="purchase-stat">শেষ হতে বাকি<b>' + (pf.Amount_Due <= 0 ? 'পরিশোধিত' : formatRemainingTime(pf.Days_Remaining)) + '</b></div>' +
+              '</div>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+                '<button class="btn secondary" style="font-size:12px;padding:8px 14px;" onclick="openBuyerScheduleModal(\'' + esc(pf.Portfolio_ID) + '\')">📅 কিস্তির পূর্ণ সিডিউল দেখুন</button>' +
+                (pf.Amount_Due > 0 ? '<button class="btn gold" style="font-size:12px;padding:8px 14px;" onclick="quickPayPortfolio(\'' + esc(pf.Portfolio_ID) + '\', ' + Math.min(pf.Monthly_Installment, pf.Amount_Due) + ', \'' + esc(pf.Customer_Member_ID) + '\', \'' + esc(pf.nextMonthLabel || '') + '\')">💳 কিস্তি জমা দিন</button>' : '') +
+              '</div>' +
+            '</div>'
+          ).join('')
+        ) : '';
+
         const recentHtml = (r.payments || []).slice(0, 6).map(x =>
-          '<div class="member-recent-row"><div><div class="member-recent-name">' + esc(x.Member_ID) + ' (শেয়ার #' + (x.Share_No || 1) + ') • ' + esc(x.Payment_Type === 'MONTHLY' ? 'মাসিক জমা' : x.Payment_Type === 'EXTRA' ? 'অতিরিক্ত জমা' : x.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা' : x.Payment_Type) + '</div><div class="member-recent-date">' + esc(x.For_Month || x.Payment_Date || '-') + '</div></div><b>' + money(x.Amount || 0) + '</b><span class="badge ' + esc(x.Status) + '">' + esc(x.Status || '-') + '</span></div>'
+          '<div class="member-recent-row"><div><div class="member-recent-name">' + esc(x.Member_ID) + ' (শেয়ার #' + (x.Share_No || 1) + ') • ' + esc(x.Payment_Type === 'MONTHLY' ? 'মাসিক জমা' : x.Payment_Type === 'EXTRA' ? 'অতিরিক্ত জমা' : x.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা' : x.Payment_Type === 'SALE_INSTALLMENT' ? 'পণ্যের কিস্তি' : x.Payment_Type) + '</div><div class="member-recent-date">' + esc(x.For_Month || x.Payment_Date || '-') + '</div></div><b>' + money(x.Amount || 0) + '</b><span class="badge ' + esc(x.Status) + '">' + esc(x.Status || '-') + '</span></div>'
         ).join('') || '<div class="member-empty">কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি</div>';
 
         target.innerHTML =
@@ -659,9 +702,11 @@
           '<div class="member-kpi-grid">' +
             '<div class="member-kpi due"><div class="member-kpi-top"><span class="member-kpi-icon">📅</span>মোট মাসিক বকেয়া</div><div class="member-kpi-value">' + (dues.monthly.isPaid ? '৳ ০' : money(dues.monthly.amount)) + '</div><div class="member-kpi-top">' + (dues.monthly.isPaid ? 'সকল শেয়ারের কিস্তি পরিশোধিত' : (dues.monthly.offsetApplied > 0 ? 'অতিরিক্ত থেকে ' + money(dues.monthly.offsetApplied) + ' সমন্বয় পর' : 'বকেয়া মাসিক কিস্তি')) + '</div></div>' +
             '<div class="member-kpi own"><div class="member-kpi-top"><span class="member-kpi-icon">💳</span>আপনার মোট জমা</div><div class="member-kpi-value">' + money(r.ownTotal || 0) + '</div><div class="member-kpi-top">সকল শেয়ার মিলিয়ে অনুমোদিত</div></div>' +
-            '<div class="member-kpi fund"><div class="member-kpi-top"><span class="member-kpi-icon">✨</span>অতিরিক্ত / অগ্রিম জমা</div><div class="member-kpi-value">' + money(sum.totalAdvanceCredit || 0) + '</div><div class="member-kpi-top">পরবর্তী বকেয়া/করজে সমন্বয়যোগ্য</div></div>' +
-            '<div class="member-kpi balance"><div class="member-kpi-top"><span class="member-kpi-icon">🏦</span>অ্যালায়েন্স ব্যালেন্স</div><div class="member-kpi-value">' + money(r.currentBalance || 0) + '</div><div class="member-kpi-top">মোট তহবিল ' + money(r.organizationTotal || 0) + '</div></div>' +
+            '<div class="member-kpi fund" style="cursor:pointer;" onclick="openMemberSection(\'profits\')"><div class="member-kpi-top"><span class="member-kpi-icon">💰</span>অর্জিত বিনিয়োগ মুনাফা</div><div class="member-kpi-value">' + money(sum.totalExpectedProfit || 0) + '</div><div class="member-kpi-top">' + myProfits.length + 'টি বিনিয়োগে (বিস্তারিত দেখুন →)</div></div>' +
+            '<div class="member-kpi balance"><div class="member-kpi-top"><span class="member-kpi-icon">✨</span>অতিরিক্ত / অগ্রিম জমা</div><div class="member-kpi-value">' + money(sum.totalAdvanceCredit || 0) + '</div><div class="member-kpi-top">পরবর্তী বকেয়া/করজে সমন্বয়যোগ্য</div></div>' +
           '</div>' +
+
+          purchasesSectionHtml +
 
           '<div class="member-section-title"><h3>আপনার শেয়ারসমূহ (' + shares.length + 'টি)</h3><span>প্রতিটি শেয়ারের আলাদা হিসাব</span></div>' +
           '<div class="shares-grid">' + shareCardsHtml + '</div>' +
@@ -675,10 +720,41 @@
 
           '<div class="member-panel member-recent-panel"><h3 style="margin:0 0 12px;color:var(--blue);font-size:16px;">🧾 সাম্প্রতিক পেমেন্ট</h3><div class="member-recent-list">' + recentHtml + '</div></div>' +
 
-          '<div class="member-section-title"><h3>অ্যালায়েন্সের আর্থিক সারসংক্ষেপ</h3><span>Alliance overview</span></div>' +
+          '<div class="member-section-title"><h3>অ্যালায়েন্সের সাধারণ তহবিল সারসংক্ষেপ</h3><span>Alliance fund overview</span></div>' +
           '<div class="member-kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">' +
-            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">🏦</span>মোট তহবিল জমা</div><div class="member-kpi-value">' + money(r.organizationTotal || 0) + '</div></div>' +
-            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">💸</span>অ্যালায়েন্সের মোট খরচ</div><div class="member-kpi-value" style="color:var(--red);">' + money(r.organizationExpense || 0) + '</div></div>' +
+            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">🏦</span>মোট শেয়ার তহবিল জমা</div><div class="member-kpi-value">' + money(r.organizationTotal || 0) + '</div></div>' +
+            '<div class="member-kpi"><div class="member-kpi-top"><span class="member-kpi-icon">💸</span>অ্যালায়েন্সের সাধারণ খরচ</div><div class="member-kpi-value" style="color:var(--red);">' + money(r.organizationExpense || 0) + '</div></div>' +
+          '</div>';
+      }
+
+      if (sec === 'profits') {
+        target.innerHTML =
+          '<div class="card" style="border-top:5px solid var(--gold);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">' +
+              '<div>' +
+                '<h3 style="margin:0;color:var(--blue);font-size:20px;">💰 বিনিয়োগ থেকে অর্জিত মুনাফা</h3>' +
+                '<div style="font-size:13px;color:var(--muted);margin-top:4px;">সব বিনিয়োগ মিলিয়ে আপনার প্রত্যাশিত মোট মুনাফা: <b style="color:var(--green);font-size:17px;">' + money(sum.totalExpectedProfit || 0) + '</b></div>' +
+              '</div>' +
+              '<button class="btn ghost" style="padding:6px 12px;" onclick="loadMember()">🔄 রিফ্রেশ</button>' +
+            '</div>' +
+            (!myProfits.length ? '<div class="member-empty">আপনার শেয়ারসমূহ এখনো কোনো সেলস পোর্টফোলিও বিনিয়োগে যুক্ত হয়নি।</div>' :
+              '<div class="table-wrap"><table><thead><tr>' +
+                '<th>বিনিয়োগ পোর্টফোলিও</th><th>ইনভয়েস নং</th><th>বিনিয়োগের তারিখ</th><th>অংশগ্রহণকারী শেয়ার</th><th>শেয়ারপ্রতি মুনাফা</th><th>আপনার মোট অর্জিত মুনাফা</th><th>মুনাফা প্রাপ্তির তারিখ (কিস্তি শেষ)</th><th>বাকি সময়</th>' +
+              '</tr></thead><tbody>' +
+              myProfits.map(pr =>
+                '<tr>' +
+                  '<td><b>' + esc(pr.Portfolio_Title) + '</b></td>' +
+                  '<td><span class="month-badge">' + esc(pr.Invoice_No) + '</span></td>' +
+                  '<td>' + esc(pr.Issue_Date) + '</td>' +
+                  '<td><b>' + pr.Participating_Shares_Count + 'টি</b>' + (pr.Notes && pr.Notes.length ? '<div style="font-size:11px;color:var(--gold-dark);">' + esc(pr.Notes.join(', ')) + '</div>' : '') + '</td>' +
+                  '<td>' + money(pr.Profit_Per_Share) + '</td>' +
+                  '<td><b style="color:var(--green);font-size:16px;">' + money(pr.Total_Expected_Profit) + '</b></td>' +
+                  '<td><b>' + esc(pr.Maturity_Date) + '</b></td>' +
+                  '<td>' + (pr.Portfolio_Status === 'COMPLETED' ? '<span class="badge APPROVED">কিস্তি সম্পন্ন / প্রাপ্তিযোগ্য</span>' : '<span style="color:var(--blue);font-weight:700;font-size:12px;">⏳ ' + esc(formatRemainingTime(pr.Days_Remaining)) + '</span>') + '</td>' +
+                '</tr>'
+              ).join('') +
+              '</tbody></table></div>') +
+            '<div style="margin-top:14px;font-size:12px;color:var(--muted);background:#F8FCF9;padding:12px;border-radius:12px;border:1px solid var(--line);">📌 <b>নোট:</b> প্রতিটি বিনিয়োগের পণ্য ক্রেতার শেষ কিস্তি সম্পূর্ণভাবে পরিশোধ হওয়ার পর সেই পোর্টফোলিও থেকে অর্জিত মুনাফা বণ্টনযোগ্য হবে।</div>' +
           '</div>';
       }
 
@@ -701,6 +777,9 @@
           '</div>';
         }).join('');
 
+        const hasPurchases = myPurchases.some(pf => pf.Amount_Due > 0);
+        const hasKorje = Boolean(dues.korje);
+
         target.innerHTML =
           '<div class="card" style="border-top:5px solid var(--blue);">' +
             '<h3 style="margin:0 0 16px;color:var(--blue);">নতুন পেমেন্ট আবেদন</h3>' +
@@ -709,12 +788,20 @@
                 '<select name="paymentType" id="payTypeSelect" onchange="togglePaymentTypeFields(\'member\')" required>' +
                   '<option value="MONTHLY">মাসিক পেমেন্ট (৫,০০০ ৳ / শেয়ার)</option>' +
                   '<option value="EXTRA">সাধারণ বা অতিরিক্ত জমা</option>' +
-                  '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' +
+                  (hasKorje ? '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' : '') +
+                  (hasPurchases ? '<option value="SALE_INSTALLMENT">ক্রয়কৃত পণ্যের কিস্তি (সেলস পোর্টফোলিও)</option>' : '') +
                 '</select>' +
               '</label>' +
               '<label>সর্বমোট জমার পরিমাণ (৳)<input name="amount" id="payAmountInput" type="number" step="0.01" min="1" readonly style="background:#EDF7F0;font-weight:800;color:var(--blue);"></label>' +
 
-              '<div class="wide">' +
+              (hasPurchases ?
+                '<label class="wide hidden" id="memberPortfolioGroup">কোন পণ্যের কিস্তি দিচ্ছেন?' +
+                  '<select id="payPortfolioSelect" onchange="onSelectPayPortfolio()">' +
+                    myPurchases.filter(pf => pf.Amount_Due > 0).map(pf => '<option value="' + esc(pf.Portfolio_ID) + '" data-amt="' + Math.min(pf.Monthly_Installment, pf.Amount_Due) + '" data-month="' + esc(pf.nextMonthLabel || '') + '" data-mid="' + esc(pf.Customer_Member_ID) + '">' + esc(pf.Portfolio_Title) + ' (' + esc(pf.Invoice_No) + ') — ' + esc(pf.Item_Description) + ' | বাকি: ' + money(pf.Amount_Due) + '</option>').join('') +
+                  '</select>' +
+                '</label>' : '') +
+
+              '<div class="wide" id="memberSharePickerWrap">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">' +
                   '<label style="margin:0;">কোন কোন শেয়ারের টাকা জমা দিচ্ছেন?</label>' +
                   '<label style="display:flex;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--blue);cursor:pointer;"><input type="checkbox" id="paySelectAllShares" checked onchange="toggleAllPayShares(this)" style="width:16px;height:16px;margin:0;"> সবগুলো শেয়ার</label>' +
@@ -729,6 +816,7 @@
                   '<select id="payYearSelect" style="margin-top:0;">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
                 '</div>' +
               '</label>' +
+              '<label class="hidden" id="memberSaleMonthGroup">কোন কিস্তির মাস (যেমন: November-2026)<input id="paySaleMonthInput" placeholder="November-2026"></label>' +
               '<label>পেমেন্ট মেথড<select name="method" required><option value="">সিলেক্ট করুন</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option><option value="Bank">Bank Deposit</option><option value="Cash">Cash (নগদ)</option></select></label>' +
               '<label class="wide">Transaction ID / রসিদ নম্বর<input name="transactionId" required placeholder="যেমন: TR984X72"></label>' +
               '<label>টাকা পাঠানোর তারিখ<input name="paymentDate" type="date" value="' + todayStr + '" max="' + todayStr + '" required></label>' +
@@ -741,24 +829,32 @@
 
         $('paymentSubmitForm').addEventListener('submit', async (e) => {
           e.preventDefault();
-          const shareAllocations = [];
-          document.querySelectorAll('.pay-share-cb:checked').forEach(cb => {
-            const mid = cb.dataset.mid;
-            const amtEl = document.querySelector('.share-amt-input[data-mid="' + mid + '"]');
-            const amt = Number(amtEl ? amtEl.value : 0);
-            if (amt > 0) shareAllocations.push({ memberId: mid, amount: amt });
-          });
-
-          if (!shareAllocations.length) {
-            showMessage('paymentFormMsg', 'কমপক্ষে একটি শেয়ার ও সঠিক টাকার অঙ্ক নির্বাচন করুন।');
-            return;
-          }
-
-          const f = new FormData(e.target);
           const pType = $('payTypeSelect').value;
+          const f = new FormData(e.target);
           const payload = Object.fromEntries(f);
-          payload.shareAllocations = shareAllocations;
-          payload.forMonth = pType === 'MONTHLY' ? ($('payMonthSelect').value.trim() + ' ' + $('payYearSelect').value.trim()) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+
+          if (pType === 'SALE_INSTALLMENT') {
+            const sel = $('payPortfolioSelect');
+            const opt = sel && sel.options[sel.selectedIndex];
+            payload.refId = sel ? sel.value : payload.refId;
+            payload.targetMemberId = (opt && opt.dataset.mid) || r.profile.Member_ID;
+            payload.forMonth = ($('paySaleMonthInput') && $('paySaleMonthInput').value.trim()) || 'কিস্তি';
+            payload.amount = Number($('payAmountInput').value || 0);
+          } else {
+            const shareAllocations = [];
+            document.querySelectorAll('.pay-share-cb:checked').forEach(cb => {
+              const mid = cb.dataset.mid;
+              const amtEl = document.querySelector('.share-amt-input[data-mid="' + mid + '"]');
+              const amt = Number(amtEl ? amtEl.value : 0);
+              if (amt > 0) shareAllocations.push({ memberId: mid, amount: amt });
+            });
+            if (!shareAllocations.length) {
+              showMessage('paymentFormMsg', 'কমপক্ষে একটি শেয়ার ও সঠিক টাকার অঙ্ক নির্বাচন করুন।');
+              return;
+            }
+            payload.shareAllocations = shareAllocations;
+            payload.forMonth = pType === 'MONTHLY' ? ($('payMonthSelect').value.trim() + ' ' + $('payYearSelect').value.trim()) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+          }
 
           const res = await callServer('apiSubmitPayment', SESSION_TOKEN, payload);
           showMessage('paymentFormMsg', res.message, res.ok);
@@ -792,12 +888,53 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function openBuyerScheduleModal(portfolioId) {
+      const pf = (APP_DATA.myPurchases || []).find(x => x.Portfolio_ID === portfolioId);
+      if (!pf) return;
+      $('portfolioModalTitle').textContent = pf.Portfolio_Title + ' (' + pf.Invoice_No + ') — কিস্তির সিডিউল';
+      const sched = pf.schedule || [];
+      $('portfolioModalBody').innerHTML =
+        '<div style="background:#F8FCF9;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:14px;font-size:13px;">' +
+          'পণ্য: <b>' + esc(pf.Item_Description) + '</b> · মোট মূল্য: <b>' + money(pf.Total_Price) + '</b> · ডাউন পেমেন্ট: <b>' + money(pf.Down_Payment) + '</b> · অবশিষ্ট বাকি: <b style="color:var(--red);">' + money(pf.Amount_Due) + '</b>' +
+        '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>ক্রম</th><th>মাস</th><th>কিস্তি (৳)</th><th>পরিশোধিত</th><th>অবশিষ্ট বাকি</th><th>মন্তব্য / রসিদ</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
+        sched.map(ins => '<tr><td>' + ins.Seq_No + '</td><td><b>' + esc(ins.Month_Label) + '</b></td><td>' + money(ins.Installment_Amount) + '</td><td>' + money(ins.Paid_Amount) + '</td><td><b>' + money(ins.Remaining_Due) + '</b></td><td><span style="font-size:12px;color:var(--muted);">' + esc(ins.Remarks || '-') + '</span></td><td>' + statusBadge(ins.Status) + '</td></tr>').join('') +
+        '</tbody></table></div>';
+      $('portfolioModal').classList.remove('hidden');
+    }
+
+    function quickPayPortfolio(portfolioId, amount, custMemberId, nextMonth) {
+      openMemberSection('pay');
+      setTimeout(() => {
+        const typeEl = $('payTypeSelect');
+        if (typeEl) {
+          typeEl.value = 'SALE_INSTALLMENT';
+          togglePaymentTypeFields('member');
+        }
+        if ($('payPortfolioSelect')) $('payPortfolioSelect').value = portfolioId;
+        if ($('payAmountInput')) $('payAmountInput').value = amount;
+        if ($('paySaleMonthInput')) $('paySaleMonthInput').value = nextMonth || '';
+        if ($('payRefIdHidden')) $('payRefIdHidden').value = portfolioId;
+      }, 60);
+    }
+
+    function onSelectPayPortfolio() {
+      const sel = $('payPortfolioSelect');
+      if (!sel) return;
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return;
+      if ($('payAmountInput')) $('payAmountInput').value = opt.dataset.amt || 0;
+      if ($('paySaleMonthInput')) $('paySaleMonthInput').value = opt.dataset.month || '';
+      if ($('payRefIdHidden')) $('payRefIdHidden').value = sel.value;
+    }
+
     function toggleAllPayShares(master) {
       document.querySelectorAll('.pay-share-cb').forEach(cb => cb.checked = master.checked);
       recalcSharePayTotal();
     }
 
     function recalcSharePayTotal() {
+      if ($('payTypeSelect') && $('payTypeSelect').value === 'SALE_INSTALLMENT') return;
       let total = 0;
       const cbs = document.querySelectorAll('.pay-share-cb');
       let allChecked = cbs.length > 0;
@@ -867,23 +1004,35 @@
       const monthGrp = $(context === 'member' ? 'memberForMonthGroup' : 'admForMonthGroup');
 
       if (context === 'member') {
+        const isSale = type === 'SALE_INSTALLMENT';
+        if ($('memberPortfolioGroup')) $('memberPortfolioGroup').classList.toggle('hidden', !isSale);
+        if ($('memberSaleMonthGroup')) $('memberSaleMonthGroup').classList.toggle('hidden', !isSale);
+        if ($('memberSharePickerWrap')) $('memberSharePickerWrap').classList.toggle('hidden', isSale);
         if (monthGrp) monthGrp.style.display = type === 'MONTHLY' ? 'block' : 'none';
-        if (type === 'MONTHLY' && APP_DATA && APP_DATA.shares) {
-          document.querySelectorAll('.share-amt-input').forEach(inp => {
-            const sh = APP_DATA.shares.find(s => s.Member_ID === inp.dataset.mid);
-            inp.value = (sh && sh.Monthly_Due > 0) ? Math.min(sh.Monthly_Due, 5000) : 5000;
-          });
-        } else if (type === 'EXTRA') {
-          document.querySelectorAll('.share-amt-input').forEach(inp => inp.value = '');
-        } else if (type === 'INSTALLMENT' && APP_DATA && APP_DATA.dues && APP_DATA.dues.korje) {
-          document.querySelectorAll('.pay-share-cb').forEach(cb => {
-            const isK = cb.dataset.mid === APP_DATA.dues.korje.memberId;
-            cb.checked = isK;
-            const inp = document.querySelector('.share-amt-input[data-mid="' + cb.dataset.mid + '"]');
-            if (inp) inp.value = isK ? APP_DATA.dues.korje.monthlyInstallment : 0;
-          });
+
+        const amtInput = $('payAmountInput');
+        if (isSale) {
+          if (amtInput) { amtInput.readOnly = false; amtInput.style.background = '#FFF'; }
+          onSelectPayPortfolio();
+        } else {
+          if (amtInput) { amtInput.readOnly = true; amtInput.style.background = '#EDF7F0'; }
+          if (type === 'MONTHLY' && APP_DATA && APP_DATA.shares) {
+            document.querySelectorAll('.share-amt-input').forEach(inp => {
+              const sh = APP_DATA.shares.find(s => s.Member_ID === inp.dataset.mid);
+              inp.value = (sh && sh.Monthly_Due > 0) ? Math.min(sh.Monthly_Due, 5000) : 5000;
+            });
+          } else if (type === 'EXTRA') {
+            document.querySelectorAll('.share-amt-input').forEach(inp => inp.value = '');
+          } else if (type === 'INSTALLMENT' && APP_DATA && APP_DATA.dues && APP_DATA.dues.korje) {
+            document.querySelectorAll('.pay-share-cb').forEach(cb => {
+              const isK = cb.dataset.mid === APP_DATA.dues.korje.memberId;
+              cb.checked = isK;
+              const inp = document.querySelector('.share-amt-input[data-mid="' + cb.dataset.mid + '"]');
+              if (inp) inp.value = isK ? APP_DATA.dues.korje.monthlyInstallment : 0;
+            });
+          }
+          recalcSharePayTotal();
         }
-        recalcSharePayTotal();
       } else {
         const amtInput = $('admAmountInput');
         if (type === 'MONTHLY') {
@@ -932,6 +1081,7 @@
       $('noticeBannerArea').innerHTML = '';
 
       const canPayments = hasPerm('payments_view') || hasPerm('payments_edit');
+      const canInvestments = hasPerm('investments_view') || hasPerm('investments_edit');
       const canReports = hasPerm('reports_view');
       const canExpenses = hasPerm('expenses_view') || hasPerm('expenses_edit');
       const canKorje = hasPerm('korje_view') || hasPerm('korje_edit');
@@ -944,6 +1094,7 @@
       $('desktopSidebar').innerHTML =
         '<div class="side-nav-group">' +
           '<button class="side-btn active" data-tab="overview" onclick="adminTab(\'overview\')"><span>📊</span> ড্যাশবোর্ড হোম</button>' +
+          (canInvestments ? '<button class="side-btn" data-tab="investments" onclick="adminTab(\'investments\')"><span>💼</span> বিনিয়োগ ও পোর্টফোলিও</button>' : '') +
           (canPayments ? '<button class="side-btn" data-tab="payments" onclick="adminTab(\'payments\')"><span>💳</span> পেমেন্ট আবেদন</button>' : '') +
           (canExpenses ? '<button class="side-btn" data-tab="expenses" onclick="adminTab(\'expenses\')"><span>💸</span> খরচ ব্যবস্থাপনা</button>' : '') +
           (canReports ? '<button class="side-btn" data-tab="reports" onclick="adminTab(\'reports\')"><span>📈</span> মাসিক/বার্ষিক রিপোর্ট</button>' : '') +
@@ -959,12 +1110,13 @@
 
       $('mobileBottomNav').innerHTML =
         '<button class="bnav-item active" data-tab="overview" onclick="adminTab(\'overview\')"><span class="icon">📊</span><span>হোম</span></button>' +
+        (canInvestments ? '<button class="bnav-item" data-tab="investments" onclick="adminTab(\'investments\')"><span class="icon">💼</span><span>বিনিয়োগ</span></button>' : '') +
         (canPayments ? '<button class="bnav-item" data-tab="payments" onclick="adminTab(\'payments\')"><span class="icon">💳</span><span>পেমেন্ট</span></button>' : '') +
-        (canExpenses ? '<button class="bnav-item" data-tab="expenses" onclick="adminTab(\'expenses\')"><span class="icon">💸</span><span>খরচ</span></button>' : '') +
         (canMembers ? '<button class="bnav-item" data-tab="members" onclick="adminTab(\'members\')"><span class="icon">👥</span><span>সদস্য</span></button>' : '') +
         '<button class="bnav-item" onclick="openMobileMoreSheet()"><span class="icon">☰</span><span>আরও</span></button>';
 
       $('mobileMoreGrid').innerHTML =
+        (canExpenses ? '<button class="more-menu-btn" onclick="adminTab(\'expenses\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">💸</span>খরচ ব্যবস্থাপনা</button>' : '') +
         (canReports ? '<button class="more-menu-btn" onclick="adminTab(\'reports\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">📈</span>মাসিক/বার্ষিক রিপোর্ট</button>' : '') +
         (canKorje ? '<button class="more-menu-btn" onclick="adminTab(\'korje\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🤝</span>করজে হাসানা</button>' : '') +
         (canDemands ? '<button class="more-menu-btn" onclick="adminTab(\'demands\');$(\'mobileMoreModal\').classList.add(\'hidden\')"><span class="icon">🎯</span>অতিরিক্ত ডিউ</button>' : '') +
@@ -984,6 +1136,7 @@
       const content = $('workspaceContent');
 
       if (tab === 'overview') renderAdminOverview();
+      if (tab === 'investments') renderInvestmentsTab();
       if (tab === 'payments') content.innerHTML = '<div class="card"><h3 style="margin:0 0 16px;color:var(--blue);">পেমেন্ট আবেদনের তালিকা</h3>' + paymentTable(APP_DATA.payments, true) + '</div>';
       if (tab === 'reports') renderReportsTabInstant();
       if (tab === 'expenses') renderExpensesTab();
@@ -1013,8 +1166,6 @@
       const paidCount = active.filter(m => Number(m.Monthly_Due || 0) === 0).length;
       const dueCount = Math.max(0, active.length - paidCount);
       const pending = payments.filter(p => p.Status === 'PENDING').length;
-      const approved = payments.filter(p => p.Status === 'APPROVED').length;
-      const totalIn = Number(s.organizationTotal || 0), totalOut = Number(s.organizationExpense || 0);
 
       const barDates = Array.from({length: 6}, (_, i) => new Date(year, month - 5 + i, 1));
       const barValues = barDates.map(d => ledger.filter(x => x.Year === d.getFullYear() && x.Month === d.getMonth()).reduce((a, x) => a + Number(x.Amount || 0), 0));
@@ -1039,22 +1190,221 @@
 
       const recent = payments.slice(0, 7);
       $('workspaceContent').innerHTML =
-        '<div class="admin-hero"><div><h2>' + (APP_DATA.isMasterAdmin ? 'Master Admin Dashboard' : 'Sub-Admin Dashboard') + '</h2><p>Quraish Investment Alliance-এর সামগ্রিক আর্থিক অবস্থা ও শেয়ার ব্যবস্থাপনা</p></div><button class="btn ghost" style="background:#ffffff18;color:#fff;border-color:#ffffff55" onclick="loadAdmin()">↻ রিফ্রেশ</button></div>' +
+        '<div class="admin-hero"><div><h2>' + (APP_DATA.isMasterAdmin ? 'Master Admin Dashboard' : 'Sub-Admin Dashboard') + '</h2><p>হ্যান্ড ক্যাশ, শেয়ার তহবিল ও সেলস পোর্টফোলিও বিনিয়োগের পূর্ণাঙ্গ চিত্র</p></div><button class="btn ghost" style="background:#ffffff18;color:#fff;border-color:#ffffff55" onclick="loadAdmin()">↻ রিফ্রেশ</button></div>' +
         '<div class="admin-kpi-grid">' +
-          '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">মোট তহবিল জমা</div><div class="admin-kpi-value">' + money(totalIn) + '</div><div class="admin-kpi-note">অনুমোদিত ও পোস্টেড জমা</div></div>' +
-          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">মোট খরচ</div><div class="admin-kpi-value" style="color:#bd423b">' + money(totalOut) + '</div><div class="admin-kpi-note">রেকর্ডকৃত ব্যয়</div></div>' +
-          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">বর্তমান ব্যালেন্স</div><div class="admin-kpi-value" style="color:#137333">' + money(s.currentBalance || 0) + '</div><div class="admin-kpi-note">জমা থেকে খরচ বাদে</div></div>' +
-          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">সক্রিয় শেয়ার</div><div class="admin-kpi-value">' + active.length + ' টি</div><div class="admin-kpi-note">মোট নিবন্ধিত ' + members.length + ' টি</div></div>' +
-          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">হালনাগাদ শেয়ার</div><div class="admin-kpi-value" style="color:#137333">' + paidCount + ' টি</div><div class="admin-kpi-note">' + MONTH_NAMES[month] + ' পর্যন্ত পরিশোধিত</div></div>' +
-          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">বকেয়া থাকা শেয়ার</div><div class="admin-kpi-value" style="color:#bd423b">' + dueCount + ' টি</div><div class="admin-kpi-note">সক্রিয় শেয়ারের মধ্যে</div></div>' +
-          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">অপেক্ষমাণ আবেদন</div><div class="admin-kpi-value" style="color:#8E6319">' + pending + ' টি</div><div class="admin-kpi-note">অনুমোদনের অপেক্ষায়</div></div>' +
-          '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">অনুমোদিত পেমেন্ট</div><div class="admin-kpi-value">' + approved + ' টি</div><div class="admin-kpi-note">মোট অনুমোদিত আবেদন</div></div>' +
+          '<div class="admin-kpi" style="--tint:#d7f5e2;border:1.5px solid #96d9ae"><div class="admin-kpi-label">💵 হাতে থাকা হ্যান্ড ক্যাশ</div><div class="admin-kpi-value" style="color:#0D4A27">' + money(s.netHandCash || 0) + '</div><div class="admin-kpi-note">তহবিল − খরচ − বিনিয়োগ + আদায়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">🏦 মোট শেয়ার তহবিল জমা</div><div class="admin-kpi-value">' + money(s.organizationTotal || 0) + '</div><div class="admin-kpi-note">খরচ: ' + money(s.organizationExpense || 0) + ' | নিট: ' + money(s.currentBalance || 0) + '</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">💼 মোট বিনিয়োগ (Cost)</div><div class="admin-kpi-value" style="color:#8E6319">' + money(s.totalInvestedCost || 0) + '</div><div class="admin-kpi-note">' + (s.portfolioCount || 0) + 'টি সেলস পোর্টফোলিও</div></div>' +
+          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">✅ বিনিয়োগ থেকে আদায়</div><div class="admin-kpi-value" style="color:#137333">' + money(s.totalPortfolioRecovered || 0) + '</div><div class="admin-kpi-note">ডাউন পেমেন্ট + কিস্তি আদায়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">📌 বিনিয়োগে বাকি পাওনা</div><div class="admin-kpi-value" style="color:#bd423b">' + money(s.totalPortfolioDue || 0) + '</div><div class="admin-kpi-note">বিক্রয় মূল্য: ' + money(s.totalSellingValue || 0) + '</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">📈 মোট প্রত্যাশিত মুনাফা</div><div class="admin-kpi-value" style="color:#8E6319">' + money(s.totalExpectedProfit || 0) + '</div><div class="admin-kpi-note">সব পোর্টফোলিও থেকে গ্রস লাভ</div></div>' +
+          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">👥 সক্রিয় ও হালনাগাদ শেয়ার</div><div class="admin-kpi-value">' + paidCount + ' / ' + active.length + ' টি</div><div class="admin-kpi-note">' + dueCount + ' টি শেয়ার বকেয়া আছে</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">⏳ অপেক্ষমাণ আবেদন</div><div class="admin-kpi-value" style="color:#8E6319">' + pending + ' টি</div><div class="admin-kpi-note">অনুমোদনের অপেক্ষায়</div></div>' +
         '</div>' +
         '<div class="admin-alert"><div><b>📌 ' + MONTH_NAMES[month] + ' ' + year + ' পর্যন্ত শেয়ার পেমেন্ট অবস্থা</b><div style="font-size:12px;color:#7C5815">' + paidCount + ' টি শেয়ার পরিশোধিত · ' + dueCount + ' টি শেয়ার বকেয়া</div></div><div style="font-size:24px;font-weight:800;color:#8E6319">' + payRatio + '%</div></div>' +
         '<div class="admin-analytics-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">📈 ৬ মাসের জমার প্রবণতা <span class="admin-chart-sub">Ledger ভিত্তিক</span></h3><div class="bar-chart">' + monthlyChart + '</div></div>' +
         '<div class="admin-chart-card"><h3 class="admin-chart-title">👥 শেয়ার পেমেন্ট অগ্রগতি</h3><div class="donut-layout"><div class="donut" style="--paid:' + payRatio + '%;--pending:' + (payRatio + pendingRatio) + '%"><div class="donut-center"><strong>' + payRatio + '%</strong><span>পরিশোধ হার</span></div></div><div class="legend"><div class="legend-row"><i class="legend-dot" style="background:#137333"></i>পরিশোধিত শেয়ার <b>' + paidCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#D9AA4E"></i>বকেয়া শেয়ার <b>' + dueCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#E7F0EA"></i>মোট সক্রিয় <b>' + active.length + ' টি</b></div></div></div></div></div>' +
         '<div class="admin-mini-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">💸 খরচের খাতভিত্তিক চিত্র</h3>' + catHtml + '</div><div class="admin-chart-card"><h3 class="admin-chart-title">💰 জমার ধরন অনুযায়ী মোট</h3>' + typeHtml + '</div></div>' +
         '<div class="admin-chart-card"><h3 class="admin-chart-title">🧾 সাম্প্রতিক পেমেন্ট আবেদন <span class="admin-chart-sub">সর্বশেষ ৭টি</span></h3>' + (recent.length ? paymentTable(recent, true) : '<p class="admin-chart-sub">কোনো পেমেন্ট রেকর্ড নেই</p>') + '</div>';
+    }
+
+    // ==========================================
+    // 💼 INVESTMENT & SALES PORTFOLIOS (ADMIN)
+    // ==========================================
+    function renderInvestmentsTab() {
+      const list = APP_DATA.salesPortfolios || [];
+      const s = APP_DATA.stats || {};
+      const canEdit = hasPerm('investments_edit');
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
+            '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">💼 বিনিয়োগ ও সেলস পোর্টফোলিও (' + list.length + 'টি)</h3><div style="font-size:13px;color:var(--muted);">মোট বিনিয়োগ: <b>' + money(s.totalInvestedCost) + '</b> · আদায়: <b style="color:var(--green);">' + money(s.totalPortfolioRecovered) + '</b> · বাকি পাওনা: <b style="color:var(--red);">' + money(s.totalPortfolioDue) + '</b> · মোট লাভ: <b style="color:var(--gold-dark);">' + money(s.totalExpectedProfit) + '</b></div></div>' +
+            (canEdit ? '<button class="btn primary" onclick="showCreatePortfolioForm()">＋ নতুন সেলস পোর্টফোলিও খুলুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '</div>' +
+          '<div id="portfolioFormArea"></div>' +
+          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো সেলস পোর্টফোলিও যুক্ত করা হয়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr>' +
+              '<th>পোর্টফোলিও / ইনভয়েস</th><th>ক্রেতা ও ঠিকানা</th><th>পণ্য</th><th>ক্রয় মূল্য</th><th>বিক্রয় মূল্য</th><th>মোট লাভ</th><th>আদায়কৃত</th><th>বাকি পাওনা</th><th>কিস্তি শেষ</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th>' +
+            '</tr></thead><tbody>' +
+            list.map(pf =>
+              '<tr>' +
+                '<td><b>' + esc(pf.Portfolio_Title) + '</b><div style="font-size:12px;color:var(--blue);font-weight:700;">' + esc(pf.Invoice_No) + '</div><div style="font-size:11px;color:var(--muted);">' + esc(pf.Issue_Date) + '</div></td>' +
+                '<td><b>' + esc(pf.Customer_Name) + '</b>' + (pf.Customer_Member_ID ? ' <span class="share-no-pill">' + esc(pf.Customer_Member_ID) + '</span>' : '') + '<div style="font-size:11px;color:var(--muted);">' + esc(pf.Customer_Phone) + ' · ' + esc(pf.Customer_Address) + '</div></td>' +
+                '<td>' + esc(pf.Item_Description) + '<div style="font-size:11px;color:var(--muted);">Qty: ' + esc(pf.Quantity) + ' · ' + money(pf.Monthly_Installment) + '/মাস</div></td>' +
+                '<td>' + money(pf.Cost_Price) + '</td>' +
+                '<td><b>' + money(pf.Total_Price) + '</b></td>' +
+                '<td style="color:var(--gold-dark);font-weight:700;">' + money(pf.Gross_Profit) + '<div style="font-size:11px;color:var(--muted);">' + pf.Total_Shares_Count + ' শেয়ার</div></td>' +
+                '<td style="color:var(--green);font-weight:700;">' + money(pf.Down_Payment + pf.Total_Installments_Paid) + '</td>' +
+                '<td style="color:var(--red);font-weight:700;">' + money(pf.Amount_Due) + '</td>' +
+                '<td><b>' + esc(pf.Maturity_Date) + '</b><div style="font-size:11px;color:var(--muted);">' + (pf.Days_Remaining > 0 ? pf.Days_Remaining + ' দিন বাকি' : 'পূর্ণ') + '</div></td>' +
+                '<td>' + statusBadge(pf.Status) + '</td>' +
+                '<td><button class="btn secondary" style="padding:5px 10px;font-size:12px;" onclick="openAdminPortfolioModal(\'' + esc(pf.Portfolio_ID) + '\')">বিস্তারিত / কিস্তি</button>' + (canEdit ? ' <button class="btn danger" style="padding:5px 8px;font-size:12px;" onclick="deletePortfolio(\'' + esc(pf.Portfolio_ID) + '\')">ডিলিট</button>' : '') + '</td>' +
+              '</tr>'
+            ).join('') +
+            '</tbody></table></div>') +
+        '</div>';
+    }
+
+    function showCreatePortfolioForm() {
+      const members = (APP_DATA.members || []).filter(m => m.Status === 'ACTIVE');
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nextMonth = new Date(); nextMonth.setMonth(nextMonth.getMonth() + 1);
+      const nextYm = nextMonth.getFullYear() + '-' + String(nextMonth.getMonth() + 1).padStart(2, '0');
+      const nextInvNo = 'QIA-INV-' + String((APP_DATA.salesPortfolios || []).length + 1).padStart(2, '0');
+      const nextTitle = 'Sales Portfolio-' + ((APP_DATA.salesPortfolios || []).length + 1);
+
+      $('portfolioFormArea').innerHTML =
+        '<div class="card" style="border:1.5px solid var(--gold);background:#FFFDF8;margin-bottom:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--blue);font-size:17px;">নতুন সেলস পোর্টফোলিও ও কিস্তি সিডিউল তৈরি</b><button class="btn ghost" onclick="$(\'portfolioFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
+          '<form id="newPortfolioForm" class="form-grid">' +
+            '<label>পোর্টফোলিও শিরোনাম<input name="title" value="' + nextTitle + '" required></label>' +
+            '<label>ইনভয়েস নম্বর (Invoice No.)<input name="invoiceNo" value="' + nextInvNo + '" required></label>' +
+            '<label>ইস্যু তারিখ (Issue Date)<input name="issueDate" type="date" value="' + todayStr + '" required></label>' +
+            '<label>ক্রেতা যদি সদস্য হন তবে সিলেক্ট করুন (ঐচ্ছিক)' +
+              '<select name="customerMemberId" id="pfCustSelect" onchange="onPfCustomerSelect(this)">' +
+                '<option value="">বাইরের ক্রেতা (সদস্য নন)</option>' +
+                members.map(m => '<option value="' + esc(m.Member_ID) + '" data-name="' + esc(m.Full_Name) + '" data-phone="' + esc(m.Mobile) + '" data-addr="' + esc(m.Address) + '">' + esc(m.Member_ID) + ' — ' + esc(m.Full_Name) + '</option>').join('') +
+              '</select>' +
+            '</label>' +
+            '<label>ক্রেতার নাম<input name="customerName" id="pfCustName" required placeholder="পূর্ণ নাম"></label>' +
+            '<label>ফোন নম্বর<input name="customerPhone" id="pfCustPhone" placeholder="01xxxxxxxxx"></label>' +
+            '<label class="wide">ঠিকানা<input name="customerAddress" id="pfCustAddr" placeholder="ক্রেতার ঠিকানা"></label>' +
+            '<label class="wide">পণ্যের বিবরণ (Item Description)<input name="itemDescription" required placeholder="যেমন: Bike (HONDA SP 125) / Gold / Laptop"></label>' +
+            '<label>পরিমাণ (Quantity)<input name="quantity" value="1" required></label>' +
+            '<label>বিক্রয় মূল্য (Total Selling Price ৳)<input name="totalPrice" id="pfTotalPrice" type="number" step="0.01" min="1" required oninput="recalcPortfolioPreview()"></label>' +
+            '<label>অ্যালায়েন্স ক্রয় মূল্য (Cost Price ৳)<input name="costPrice" id="pfCostPrice" type="number" step="0.01" min="0" required oninput="recalcPortfolioPreview()"></label>' +
+            '<label>ডাউন পেমেন্ট / অগ্রিম জমা (Amount Paid ৳)<input name="downPayment" id="pfDownPayment" type="number" step="0.01" min="0" value="0" oninput="recalcPortfolioPreview()"></label>' +
+            '<label>কিস্তির মেয়াদ (Duration Months)<input name="durationMonths" id="pfDuration" type="number" min="1" value="12" required oninput="recalcPortfolioPreview()"></label>' +
+            '<label>প্রথম কিস্তির মাস<input name="firstMonthStr" type="month" value="' + nextYm + '" required></label>' +
+            '<div class="wide" id="pfPreviewBox" style="background:#EDF7F0;padding:12px 16px;border-radius:12px;margin-top:8px;font-size:13px;color:var(--blue);">হিসাব দেখতে মূল্য ও মেয়াদ লিখুন...</div>' +
+            '<div class="wide">' +
+              '<label>কোন কোন শেয়ার এই বিনিয়োগের মুনাফা পাবে?' +
+                '<div style="margin:6px 0;"><label style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--blue);cursor:pointer;"><input type="checkbox" id="pfSelectAllShares" onchange="togglePfAllShares(this)" checked> ☑️ সকল সক্রিয় শেয়ার (' + members.length + 'টি)</label></div>' +
+                '<div class="member-select-box">' +
+                  members.map(m => '<div class="member-select-item"><input type="checkbox" class="pf-share-cb" value="' + esc(m.Member_ID) + '" checked onchange="recalcPortfolioPreview()"> <span><b>' + esc(m.Member_ID) + '</b> — ' + esc(m.Full_Name) + ' (#' + (m.Share_No || 1) + ')</span></div>').join('') +
+                '</div>' +
+              '</label>' +
+            '</div>' +
+            '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">সেলস পোর্টফোলিও সংরক্ষণ করুন</button> <div id="pfCreateMsg" class="message"></div></div>' +
+          '</form>' +
+        '</div>';
+
+      recalcPortfolioPreview();
+
+      $('newPortfolioForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const payload = Object.fromEntries(f);
+        payload.unitPrice = payload.totalPrice;
+        payload.shareIds = Array.from(document.querySelectorAll('.pf-share-cb:checked')).map(cb => cb.value);
+        if (!payload.shareIds.length) { alert('কমপক্ষে একটি শেয়ার নির্বাচন করুন।'); return; }
+
+        const r = await callServer('apiAdminCreateSalesPortfolio', SESSION_TOKEN, payload);
+        showMessage('pfCreateMsg', r.message, r.ok);
+        if (r.ok) { toast(r.message); await loadAdmin(); adminTab('investments'); }
+      });
+    }
+
+    function onPfCustomerSelect(sel) {
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !sel.value) return;
+      if ($('pfCustName')) $('pfCustName').value = opt.dataset.name || '';
+      if ($('pfCustPhone') && opt.dataset.phone) $('pfCustPhone').value = opt.dataset.phone;
+      if ($('pfCustAddr') && opt.dataset.addr) $('pfCustAddr').value = opt.dataset.addr;
+    }
+
+    function togglePfAllShares(master) {
+      document.querySelectorAll('.pf-share-cb').forEach(cb => cb.checked = master.checked);
+      recalcPortfolioPreview();
+    }
+
+    function recalcPortfolioPreview() {
+      const total = Number(($('pfTotalPrice') && $('pfTotalPrice').value) || 0);
+      const cost = Number(($('pfCostPrice') && $('pfCostPrice').value) || 0);
+      const down = Number(($('pfDownPayment') && $('pfDownPayment').value) || 0);
+      const dur = Math.max(1, Number(($('pfDuration') && $('pfDuration').value) || 12));
+      const shareCnt = Math.max(1, document.querySelectorAll('.pf-share-cb:checked').length);
+      const profit = total - cost;
+      const due = Math.max(0, total - down);
+      const monthly = due / dur;
+      const perShare = profit / shareCnt;
+      if ($('pfPreviewBox')) {
+        $('pfPreviewBox').innerHTML =
+          'মোট লাভ (Gross Profit): <b>' + money(profit) + '</b> · কিস্তিযোগ্য বাকি: <b>' + money(due) + '</b> · মাসিক কিস্তি: <b>' + money(monthly) + '</b> · ' +
+          'শেয়ারপ্রতি লাভ (' + shareCnt + ' শেয়ারে): <b style="color:var(--green);">' + money(perShare) + '</b> (মাসিক ' + money(perShare / dur) + ')';
+      }
+    }
+
+    function openAdminPortfolioModal(portfolioId) {
+      const pf = (APP_DATA.salesPortfolios || []).find(x => x.Portfolio_ID === portfolioId);
+      if (!pf) return;
+      const sched = (APP_DATA.salesInstallments || []).filter(x => x.Portfolio_ID === portfolioId).sort((a, b) => a.Seq_No - b.Seq_No);
+      const profs = (APP_DATA.salesProfitShares || []).filter(x => x.Portfolio_ID === portfolioId);
+      const canEdit = hasPerm('investments_edit');
+      const nextPending = sched.find(x => x.Status !== 'PAID');
+
+      $('portfolioModalTitle').textContent = pf.Portfolio_Title + ' (' + pf.Invoice_No + ')';
+      $('portfolioModalBody').innerHTML =
+        '<div style="background:#F8FCF9;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;font-size:13px;">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">' +
+            '<div>ক্রেতা: <b>' + esc(pf.Customer_Name) + '</b></div>' +
+            '<div>ফোন: <b>' + esc(pf.Customer_Phone || '-') + '</b></div>' +
+            '<div>পণ্য: <b>' + esc(pf.Item_Description) + '</b></div>' +
+            '<div>ক্রয় মূল্য: <b>' + money(pf.Cost_Price) + '</b></div>' +
+            '<div>বিক্রয় মূল্য: <b>' + money(pf.Total_Price) + '</b></div>' +
+            '<div>মোট লাভ: <b style="color:var(--gold-dark);">' + money(pf.Gross_Profit) + '</b></div>' +
+            '<div>ডাউন পেমেন্ট: <b>' + money(pf.Down_Payment) + '</b></div>' +
+            '<div>কিস্তি আদায়: <b style="color:var(--green);">' + money(pf.Total_Installments_Paid) + '</b></div>' +
+            '<div>অবশিষ্ট বাকি: <b style="color:var(--red);">' + money(pf.Amount_Due) + '</b></div>' +
+            '<div>কিস্তি শেষ: <b>' + esc(pf.Maturity_Date) + '</b></div>' +
+          '</div>' +
+        '</div>' +
+
+        (canEdit && pf.Amount_Due > 0 ?
+          '<div style="border:1.5px solid var(--blue);border-radius:14px;padding:14px;margin-bottom:16px;background:#FAFDFA;">' +
+            '<b style="color:var(--blue);font-size:14px;">＋ নতুন কিস্তি জমা এন্ট্রি করুন</b>' +
+            '<form id="pfAddInstForm" class="form-grid" style="margin-top:8px;">' +
+              '<input type="hidden" name="portfolioId" value="' + esc(pf.Portfolio_ID) + '">' +
+              '<label style="margin:6px 0;">কিস্তির মাস<input name="monthLabel" value="' + esc(nextPending ? nextPending.Month_Label : '') + '" placeholder="যেমন: December-2026" required></label>' +
+              '<label style="margin:6px 0;">টাকার পরিমাণ (৳)<input name="amount" type="number" step="0.01" min="1" value="' + Math.min(pf.Monthly_Installment, pf.Amount_Due) + '" required></label>' +
+              '<label class="wide" style="margin:6px 0;">মন্তব্য / TrxID / রসিদ নম্বর<input name="remarks" placeholder="যেমন: Bank TrxID / Cash Receipt"></label>' +
+              '<div class="wide" style="margin-top:8px;"><button class="btn primary" type="submit" style="padding:8px 16px;font-size:13px;">কিস্তি সংরক্ষণ করুন</button></div>' +
+            '</form>' +
+          '</div>' : '') +
+
+        '<h4 style="margin:0 0 8px;color:var(--blue);">📅 কিস্তির সিডিউল (' + sched.length + ' মাস)</h4>' +
+        '<div class="table-wrap" style="margin-bottom:18px;"><table><thead><tr><th>#</th><th>মাস</th><th>কিস্তি</th><th>আদায়</th><th>বাকি</th><th>মন্তব্য / রসিদ</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
+        sched.map(ins => '<tr><td>' + ins.Seq_No + '</td><td><b>' + esc(ins.Month_Label) + '</b></td><td>' + money(ins.Installment_Amount) + '</td><td>' + money(ins.Paid_Amount) + '</td><td><b>' + money(ins.Remaining_Due) + '</b></td><td><span style="font-size:12px;color:var(--muted);">' + esc(ins.Remarks || '-') + '</span></td><td>' + statusBadge(ins.Status) + '</td></tr>').join('') +
+        '</tbody></table></div>' +
+
+        '<h4 style="margin:0 0 8px;color:var(--blue);">💰 শেয়ার মুনাফা বণ্টন (' + profs.length + 'টি শেয়ার)</h4>' +
+        '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>সদস্যের নাম</th><th>শেয়ারপ্রতি মুনাফা</th><th>মাসিক মুনাফা</th><th>নোট</th></tr></thead><tbody>' +
+        profs.map(pr => '<tr><td><b>' + esc(pr.Member_ID) + '</b></td><td>' + esc(pr.Member_Name) + '</td><td><b style="color:var(--green);">' + money(pr.Profit_Per_Share) + '</b></td><td>' + money(pr.Profit_Per_Month) + '</td><td>' + esc(pr.Note || '-') + '</td></tr>').join('') +
+        '</tbody></table></div>';
+
+      $('portfolioModal').classList.remove('hidden');
+
+      if ($('pfAddInstForm')) {
+        $('pfAddInstForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.target);
+          const res = await callServer('apiAdminAddSalesInstallment', SESSION_TOKEN, Object.fromEntries(f));
+          toast(res.message);
+          if (res.ok) {
+            $('portfolioModal').classList.add('hidden');
+            await loadAdmin();
+            adminTab('investments');
+          }
+        });
+      }
+    }
+
+    async function deletePortfolio(id) {
+      if (!confirm('এই সেলস পোর্টফোলিওটি এবং এর সব কিস্তি ও মুনাফা রেকর্ড মুছে ফেলতে চান?')) return;
+      const r = await callServer('apiAdminDeleteSalesPortfolio', SESSION_TOKEN, id);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('investments'); }
     }
 
     // Reports
@@ -1089,7 +1439,7 @@
       const totalPaidUpToMonth = Object.create(null);
 
       (APP_DATA.payments || []).forEach(p => {
-        if (p.Status === 'APPROVED' && !p.Archived) {
+        if (p.Status === 'APPROVED' && !p.Archived && p.Payment_Type !== 'SALE_INSTALLMENT') {
           const mid = String(p.Member_ID);
           const pMonth = String(p.For_Month || '').trim();
           const pDate = p.Payment_Date ? new Date(p.Payment_Date.split('/').reverse().join('-')) : null;
@@ -1453,7 +1803,7 @@
             '<label>পুরো নাম<input name="name" value="' + esc(m.Full_Name) + '" required></label>' +
             '<label>মোবাইল<input name="mobile" value="' + esc(m.Mobile) + '"></label>' +
             '<label class="wide">ঠিকানা<input name="address" value="' + esc(m.Address) + '"></label>' +
-            '<label class="wide">নতুন ছবি আপলোড / প্রতিস্থাপন করুন (ঐচ্ছিক)<input type="file" id="editMemberPhotoFile" accept="image/jpeg,image/png,image/webp"><div class="input-subtext">একই মালিকের সবগুলো শেয়ারে ছবিটি স্বয়ংক্রিয়ভাবে যুক্ত হবে।</div></label>' +
+            '<label class="wide">নতুন ছবি আপলোড / প্রতিস্থাপন করুন (ঐচ্ছিক)<input type="file" id="editMemberPhotoFile" accept="image/jpeg,image/png,image/webp"><div class="input-subtext">অ্যাডমিন যতবার ইচ্ছা ছবি পরিবর্তন ও প্রতিস্থাপন করতে পারবেন।</div></label>' +
             '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">তথ্য ও ছবি সংরক্ষণ করুন</button> <div id="editMemberMsg" class="message"></div></div>' +
           '</form>' +
         '</div>';
@@ -1504,14 +1854,15 @@
             '<thead><tr><th>মডিউল / শাখা</th><th style="text-align:center;">শুধু দেখা (View)</th><th style="text-align:center;">ম্যানেজ / এডিট (Edit)</th></tr></thead>' +
             '<tbody>' +
               '<tr><td><b>১. পেমেন্ট আবেদনসমূহ</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="payments_view" ' + isChecked('payments_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="payments_edit" ' + isChecked('payments_edit') + '></td></tr>' +
-              '<tr><td><b>২. 💸 খরচ ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_view" ' + isChecked('expenses_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_edit" ' + isChecked('expenses_edit') + '></td></tr>' +
-              '<tr><td><b>৩. 📊 মাসিক ও বাৎসরিক রিপোর্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="reports_view" ' + isChecked('reports_view') + '></td><td style="text-align:center;color:var(--muted);">-</td></tr>' +
-              '<tr><td><b>৪. 🤝 করজে হাসানা ও ইনস্টলমেন্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_view" ' + isChecked('korje_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_edit" ' + isChecked('korje_edit') + '></td></tr>' +
-              '<tr><td><b>৫. 🎯 অতিরিক্ত জমার ডিউ জারি</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_view" ' + isChecked('demands_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_edit" ' + isChecked('demands_edit') + '></td></tr>' +
-              '<tr><td><b>৬. 📢 নোটিশ বোর্ড</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_view" ' + isChecked('notices_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_edit" ' + isChecked('notices_edit') + '></td></tr>' +
-              '<tr><td><b>৭. 👥 সদস্য ও শেয়ার ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_view" ' + isChecked('members_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_edit" ' + isChecked('members_edit') + '></td></tr>' +
-              '<tr><td><b>৮. সরাসরি জমা (Manual)</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="deposit_edit" ' + isChecked('deposit_edit') + '></td></tr>' +
-              '<tr><td><b>৯. পাসওয়ার্ড রিসেট</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="password_edit" ' + isChecked('password_edit') + '></td></tr>' +
+              '<tr><td><b>২. 💼 বিনিয়োগ ও সেলস পোর্টফোলিও</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="investments_view" ' + isChecked('investments_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="investments_edit" ' + isChecked('investments_edit') + '></td></tr>' +
+              '<tr><td><b>৩. 💸 খরচ ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_view" ' + isChecked('expenses_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_edit" ' + isChecked('expenses_edit') + '></td></tr>' +
+              '<tr><td><b>৪. 📊 মাসিক ও বাৎসরিক রিপোর্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="reports_view" ' + isChecked('reports_view') + '></td><td style="text-align:center;color:var(--muted);">-</td></tr>' +
+              '<tr><td><b>৫. 🤝 করজে হাসানা ও ইনস্টলমেন্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_view" ' + isChecked('korje_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_edit" ' + isChecked('korje_edit') + '></td></tr>' +
+              '<tr><td><b>৬. 🎯 অতিরিক্ত জমার ডিউ জারি</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_view" ' + isChecked('demands_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_edit" ' + isChecked('demands_edit') + '></td></tr>' +
+              '<tr><td><b>৭. 📢 নোটিশ বোর্ড</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_view" ' + isChecked('notices_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_edit" ' + isChecked('notices_edit') + '></td></tr>' +
+              '<tr><td><b>৮. 👥 সদস্য ও শেয়ার ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_view" ' + isChecked('members_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_edit" ' + isChecked('members_edit') + '></td></tr>' +
+              '<tr><td><b>৯. সরাসরি জমা (Manual)</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="deposit_edit" ' + isChecked('deposit_edit') + '></td></tr>' +
+              '<tr><td><b>১০. পাসওয়ার্ড রিসেট</b></td><td style="text-align:center;color:var(--muted);">-</td><td style="text-align:center;"><input type="checkbox" name="perms" value="password_edit" ' + isChecked('password_edit') + '></td></tr>' +
             '</tbody>' +
           '</table>' +
           '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;">' +
@@ -1613,7 +1964,7 @@
         '<tr>' +
           '<td><b>' + esc(p.Member_ID) + '</b></td>' +
           '<td>' + esc(p.Payment_ID) + '</td>' +
-          '<td><span style="font-size:12px;font-weight:700;">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'অতিরিক্ত/সাধারণ')) + '</span></td>' +
+          '<td><span style="font-size:12px;font-weight:700;">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'পণ্যের কিস্তি' : 'অতিরিক্ত/সাধারণ'))) + '</span></td>' +
           '<td><b>' + money(p.Amount) + '</b></td>' +
           '<td><span class="month-badge">' + esc(p.For_Month) + '</span></td>' +
           '<td>' + esc(p.Payment_Date || '-') + '</td><td>' + esc(p.Payment_Method) + '</td><td>' + esc(p.Transaction_ID) + '</td><td>' + statusBadge(p.Status) + '</td>' +
@@ -1634,7 +1985,7 @@
       $('reviewModalBody').innerHTML =
         '<div style="background:#F8FCF9;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;font-size:14px;">' +
           '<div>শেয়ার: <b>' + esc(p.Member_ID) + (m ? ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')' : '') + '</b></div>' +
-          '<div>পেমেন্টের ধরণ: <b style="color:var(--blue);">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক পেমেন্ট' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট (করজে হাসানা)' : 'সাধারণ বা অতিরিক্ত জমা')) + '</b></div>' +
+          '<div>পেমেন্টের ধরণ: <b style="color:var(--blue);">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক পেমেন্ট' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট (করজে হাসানা)' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'ক্রয়কৃত পণ্যের কিস্তি (পোর্টফোলিও)' : 'সাধারণ বা অতিরিক্ত জমা'))) + '</b></div>' +
           '<div>পরিমাণ: <b style="color:var(--green);font-size:18px;">' + money(p.Amount) + '</b></div>' +
           '<div>বিবরণ / মাস: <b style="color:var(--blue);font-size:16px;">' + esc(p.For_Month) + '</b></div>' +
           '<div>টাকা পাঠানোর তারিখ: <b>' + esc(p.Payment_Date) + '</b></div>' +
