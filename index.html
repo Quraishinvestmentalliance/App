@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -135,7 +136,10 @@
     .btn.secondary { background: var(--blue-soft); color: var(--blue); }
     .btn.danger { background: #FDE8E8; color: var(--red); }
     .btn.ghost { background: transparent; color: var(--blue); border: 1.5px solid var(--line); }
+    .btn.export-btn { background: #EEF6F0; color: #0D4A27; border: 1px solid #B7DEC5; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn.print-btn { background: #FFF8EB; color: #8E6319; border: 1px solid #EBD197; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
     .btn.full { width: 100%; margin-top: 14px; font-size: 16px; padding: 14px; }
+    .export-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .due-card {
       border-radius: 18px; padding: 20px; background: #FFF; border: 1.5px solid var(--line);
@@ -192,6 +196,7 @@
     .progress-bar-wrap { width: 100%; height: 20px; background: var(--blue-soft); border-radius: 12px; overflow: hidden; margin: 12px 0 8px; }
     .progress-bar-fill { height: 100%; background: var(--gold-grad); border-radius: 12px; transition: width 0.4s ease; }
     .due-trigger-badge { cursor: pointer; background: #FDE8E8; color: var(--red); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1.5px solid #F8B4B4; display: inline-block; }
+    .paid-trigger-badge { cursor: pointer; background: #E6F4EA; color: var(--green); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1.5px solid #A8D4B7; display: inline-block; }
 
     .avatar-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); }
     .avatar-fallback { width: 64px; height: 64px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 24px; font-weight: 800; border: 2.5px solid var(--gold); }
@@ -244,7 +249,7 @@
     .perm-grid-table th { background: #F5FAF7; color: var(--blue); }
     .perm-grid-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--blue); }
 
-    .admin-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 26px;border-radius:22px;background:linear-gradient(120deg,#09381D,#176B3A);color:#fff;margin-bottom:20px;box-shadow:0 12px 28px rgba(13,74,39,.14)}
+    .admin-hero{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 26px;border-radius:22px;background:linear-gradient(120deg,#09381D,#176B3A);color:#fff;margin-bottom:20px;box-shadow:0 12px 28px rgba(13,74,39,.14)}
     .admin-hero h2{margin:0;font-size:24px}.admin-hero p{margin:4px 0 0;color:#DCEEE3;font-size:13px}
     .admin-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 18px}
     .admin-kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0;box-shadow:0 5px 18px rgba(13,74,39,.045);position:relative;overflow:hidden}
@@ -283,6 +288,16 @@
     .member-recent-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #EBF4EE;font-size:12px}
     .member-recent-row:last-child{border-bottom:0}.member-recent-name{font-weight:600;color:var(--ink)}.member-recent-date{font-size:10px;color:var(--muted)}
     .member-empty{font-size:12px;color:var(--muted);padding:20px 4px;text-align:center}
+
+    /* Print Engine */
+    #printArea { display: none; }
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; padding: 16px; background: #FFF; color: #000; }
+      #printArea table { min-width: 100% !important; width: 100%; border-collapse: collapse; font-size: 11px; }
+      #printArea th, #printArea td { border: 1px solid #CCC; padding: 6px 8px; text-align: left; }
+      #printArea th { background: #EDF7F0 !important; color: #0D4A27 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
 
     @media(max-width:1100px){.admin-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-analytics-grid{grid-template-columns:1fr}}
     @media(max-width:900px){
@@ -364,6 +379,8 @@
     </section>
   </div>
 
+  <div id="printArea"></div>
+
   <div id="globalLoader" class="global-loader hidden">
     <div class="loader-card">
       <div class="loader-spinner"></div>
@@ -375,8 +392,8 @@
 
   <div id="dueModal" class="modal-overlay hidden">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h3 style="margin:0;color:var(--blue);font-size:19px;">বকেয়া শেয়ারদের তালিকা</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap;">
+        <h3 id="dueModalTitle" style="margin:0;color:var(--blue);font-size:19px;">তালিকা</h3>
         <button class="btn ghost" style="padding:6px 12px;" onclick="$('dueModal').classList.add('hidden')">বন্ধ</button>
       </div>
       <div id="dueModalContent"></div>
@@ -425,9 +442,9 @@
 
   <script>
     // =========================================================================
-    // 🌐 আপনার নতুন Apps Script Web App Deploy-এর URL এখানে বসাবেন
+    // 🌐 আপনার Apps Script Web App Deploy-এর URL এখানে বসাবেন
     // =========================================================================
-    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbwnE1bw-3sIT1t51om6ogZRI1W8OIxxQ1Tfyuq-BKoxQ6jzFODwV3fm7qqLwLvSMAI/exec";
+    const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbySGnxM-D9ZhfklgailVQRSDFF0hArXnbStfMzkUI48rKZkiJ7VPwsp5lciOQppZnE/exec";
 
     let SESSION_TOKEN = '';
     let CURRENT_ROLE = '';
@@ -435,6 +452,7 @@
     let ACTIVE_MODE = 'MEMBER';
     let APP_DATA = null;
     let ACTIVE_SERVER_CALLS = 0;
+    let EXPORT_REGISTRY = {};
     const $ = id => document.getElementById(id);
     const MONTH_NAMES = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 
@@ -452,11 +470,85 @@
     }
     function formatRemainingTime(days) {
       if (!days || days <= 0) return 'সময় পূর্ণ হয়েছে';
-      const m = Math.floor(days / 30);
-      const d = days % 30;
-      if (m > 0 && d > 0) return m + ' মাস ' + d + ' দিন বাকি (' + days + ' দিন পর)';
-      if (m > 0) return m + ' মাস বাকি (' + days + ' দিন পর)';
+      const m = Math.floor(days / 30), d = days % 30;
+      if (m > 0 && d > 0) return m + ' মাস ' + d + ' দিন বাকি (' + days + ' দিন)';
+      if (m > 0) return m + ' মাস বাকি (' + days + ' দিন)';
       return days + ' দিন বাকি';
+    }
+
+    // ==========================================
+    // 🖨️ ADMIN-ONLY PRINT & EXCEL EXPORT ENGINE
+    // ==========================================
+    function registerExport(key, cfg) {
+      EXPORT_REGISTRY[key] = cfg;
+      return '<div class="export-bar">' +
+        '<button type="button" class="btn print-btn" onclick="runAdminPrint(\'' + esc(key) + '\')">🖨️ প্রিন্ট / PDF</button>' +
+        '<button type="button" class="btn export-btn" onclick="runAdminExcel(\'' + esc(key) + '\')">📥 Excel ডাউনলোড</button>' +
+      '</div>';
+    }
+
+    function runAdminPrint(key) {
+      const cfg = EXPORT_REGISTRY[key];
+      if (!cfg) return;
+      const area = $('printArea');
+      const nowStr = new Date().toLocaleString('bn-BD');
+      const sumBlock = (cfg.summary && cfg.summary.length)
+        ? '<div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 14px;padding:10px;background:#F5FAF7;border:1px solid #C6DBC9;border-radius:8px;font-size:12px;">' +
+            cfg.summary.map(pair => '<div><span style="color:#4E6557;">' + esc(pair[0]) + ':</span> <b>' + esc(pair[1]) + '</b></div>').join('') +
+          '</div>'
+        : '';
+
+      const tableHtml = (cfg.headers && cfg.headers.length)
+        ? '<table><thead><tr>' + cfg.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+            (cfg.rows || []).map(r => '<tr>' + r.map(c => '<td>' + esc(c == null ? '' : c) + '</td>').join('') + '</tr>').join('') +
+          '</tbody></table>'
+        : '';
+
+      area.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #0D4A27;padding-bottom:10px;margin-bottom:12px;">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<img src="logo.png" style="height:42px;object-fit:contain;" onerror="this.style.display=\'none\'">' +
+            '<div><h2 style="margin:0;color:#0D4A27;font-size:18px;">Quraish Investment Alliance (QIA)</h2><div style="font-size:12px;color:#4E6557;">' + esc(cfg.title) + '</div></div>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#4E6557;text-align:right;">প্রিন্টের সময়: ' + esc(nowStr) + (cfg.subtitle ? '<br>' + esc(cfg.subtitle) : '') + '</div>' +
+        '</div>' +
+        sumBlock + tableHtml;
+
+      window.print();
+    }
+
+    function runAdminExcel(key) {
+      const cfg = EXPORT_REGISTRY[key];
+      if (!cfg) return;
+      const safeName = (cfg.filename || 'QIA_Report').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const aoa = [
+        ['Quraish Investment Alliance (QIA) — ' + cfg.title],
+        ['তারিখ: ' + new Date().toLocaleDateString('en-GB') + (cfg.subtitle ? ' | ' + cfg.subtitle : '')],
+        []
+      ];
+      if (cfg.summary && cfg.summary.length) {
+        cfg.summary.forEach(pair => aoa.push([pair[0], pair[1]]));
+        aoa.push([]);
+      }
+      if (cfg.headers && cfg.headers.length) aoa.push(cfg.headers);
+      (cfg.rows || []).forEach(r => aoa.push(r));
+
+      if (window.XLSX && XLSX.utils && XLSX.writeFile) {
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Report');
+        XLSX.writeFile(wb, safeName + '.xlsx');
+        toast('Excel ফাইল (.xlsx) ডাউনলোড হয়েছে!');
+      } else {
+        const csv = aoa.map(row => row.map(cell => '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"').join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = safeName + '.csv';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        toast('CSV/Excel ফাইল ডাউনলোড হয়েছে!');
+      }
     }
 
     function hasPerm(key) {
@@ -626,6 +718,8 @@
       const dues = r.dues || {};
       const myPurchases = r.myPurchases || [];
       const myProfits = r.myInvestmentProfits || [];
+      const myActiveKorje = r.myKorjeActiveList || [];
+      const myKorjeHistory = r.myKorjeHistory || [];
       const hasPhoto = Boolean(p.Photo_URL && p.Photo_URL.trim());
 
       if (sec === 'home') {
@@ -649,7 +743,6 @@
           '</div>';
         }).join('');
 
-        // শুধুমাত্র ক্রেতার প্রোফাইলেই তাঁর ক্রয়কৃত পণ্যের হিসাব দেখাবে
         const purchasesSectionHtml = myPurchases.length ? (
           '<div class="member-section-title"><h3>🛒 আপনার ক্রয়কৃত পণ্য ও কিস্তির হিসাব</h3><span>সেলস পোর্টফোলিও</span></div>' +
           myPurchases.map(pf =>
@@ -678,6 +771,29 @@
           ).join('')
         ) : '';
 
+        // শুধুমাত্র যাঁরা করজে হাসানা নিয়েছেন তাঁদের প্রোফাইলেই এটি দেখাবে
+        const korjeCardsHtml = myActiveKorje.map(k =>
+          '<div class="due-card korje">' +
+            '<div>' +
+              '<b style="font-size:14px;color:var(--blue);">🤝 করজে হাসানা বকেয়া (' + esc(k.loanNo) + ')</b>' +
+              '<div style="font-size:22px;font-weight:800;margin:6px 0;color:var(--red);">' + money(k.remaining) + '</div>' +
+              '<div style="font-size:11px;color:var(--muted);">গ্রহণের তারিখ: <b>' + esc(k.issueDate) + '</b> · মূল অঙ্ক: ' + money(k.principal) + '</div>' +
+              '<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:4px;">পরিশোধের শেষ তারিখ: ' + esc(k.deadline) + '</div>' +
+              (k.offsetApplied > 0 ? '<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px;">অতিরিক্ত জমা থেকে ' + money(k.offsetApplied) + ' সমন্বয় হয়েছে</div>' : '') +
+            '</div>' +
+            '<button class="btn primary" style="padding:8px 12px;margin-top:10px;font-size:12px;" onclick="quickPayKorje(\'' + esc(k.korjeId) + '\', ' + k.remaining + ', \'' + esc(k.memberId) + '\', \'' + esc(k.loanNo) + '\')">💳 করজে হাসানা পরিশোধ করুন</button>' +
+          '</div>'
+        ).join('');
+
+        const korjeHistoryHtml = myKorjeHistory.length ? (
+          '<div class="card" style="margin-top:16px;">' +
+            '<h4 style="margin:0 0 10px;color:var(--blue);">🤝 আপনার করজে হাসানা লেনদেনের ইতিহাস</h4>' +
+            '<div class="table-wrap"><table><thead><tr><th>লোন নং</th><th>তারিখ</th><th>পরিমাণ</th><th>পরিশোধিত</th><th>বকেয়া</th><th>শেষ তারিখ</th><th>বিবরণ</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
+            myKorjeHistory.map(k => '<tr><td><b>' + esc(k.Loan_No) + '</b></td><td>' + esc(k.Issue_Date) + '</td><td>' + money(k.Principal_Amount) + '</td><td>' + money(k.Total_Paid) + '</td><td style="color:' + (k.Remaining_Amount > 0 ? 'var(--red)' : 'var(--green)') + ';font-weight:700;">' + money(k.Remaining_Amount) + '</td><td>' + esc(k.Deadline) + '</td><td><span style="font-size:12px;color:var(--muted);">' + esc(k.Remarks || '-') + '</span></td><td>' + statusBadge(k.Status) + '</td></tr>').join('') +
+            '</tbody></table></div>' +
+          '</div>'
+        ) : '';
+
         const recentHtml = (r.payments || []).slice(0, 6).map(x =>
           '<div class="member-recent-row"><div><div class="member-recent-name">' + esc(x.Member_ID) + ' (শেয়ার #' + (x.Share_No || 1) + ') • ' + esc(x.Payment_Type === 'MONTHLY' ? 'মাসিক জমা' : x.Payment_Type === 'EXTRA' ? 'অতিরিক্ত জমা' : x.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা' : x.Payment_Type === 'SALE_INSTALLMENT' ? 'পণ্যের কিস্তি' : x.Payment_Type) + '</div><div class="member-recent-date">' + esc(x.For_Month || x.Payment_Date || '-') + '</div></div><b>' + money(x.Amount || 0) + '</b><span class="badge ' + esc(x.Status) + '">' + esc(x.Status || '-') + '</span></div>'
         ).join('') || '<div class="member-empty">কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি</div>';
@@ -702,7 +818,7 @@
           '<div class="member-kpi-grid">' +
             '<div class="member-kpi due"><div class="member-kpi-top"><span class="member-kpi-icon">📅</span>মোট মাসিক বকেয়া</div><div class="member-kpi-value">' + (dues.monthly.isPaid ? '৳ ০' : money(dues.monthly.amount)) + '</div><div class="member-kpi-top">' + (dues.monthly.isPaid ? 'সকল শেয়ারের কিস্তি পরিশোধিত' : (dues.monthly.offsetApplied > 0 ? 'অতিরিক্ত থেকে ' + money(dues.monthly.offsetApplied) + ' সমন্বয় পর' : 'বকেয়া মাসিক কিস্তি')) + '</div></div>' +
             '<div class="member-kpi own"><div class="member-kpi-top"><span class="member-kpi-icon">💳</span>আপনার মোট জমা</div><div class="member-kpi-value">' + money(r.ownTotal || 0) + '</div><div class="member-kpi-top">সকল শেয়ার মিলিয়ে অনুমোদিত</div></div>' +
-            '<div class="member-kpi fund" style="cursor:pointer;" onclick="openMemberSection(\'profits\')"><div class="member-kpi-top"><span class="member-kpi-icon">💰</span>অর্জিত বিনিয়োগ মুনাফা</div><div class="member-kpi-value">' + money(sum.totalExpectedProfit || 0) + '</div><div class="member-kpi-top">' + myProfits.length + 'টি বিনিয়োগে (বিস্তারিত দেখুন →)</div></div>' +
+            '<div class="member-kpi fund" style="cursor:pointer;" onclick="openMemberSection(\'profits\')"><div class="member-kpi-top"><span class="member-kpi-icon">💰</span>অর্জিত বিনিয়োগ মুনাফা</div><div class="member-kpi-value">' + money(sum.totalExpectedProfit || 0) + '</div><div class="member-kpi-top">' + myProfits.length + 'টি বিনিয়োগে (বিস্তারিত →)</div></div>' +
             '<div class="member-kpi balance"><div class="member-kpi-top"><span class="member-kpi-icon">✨</span>অতিরিক্ত / অগ্রিম জমা</div><div class="member-kpi-value">' + money(sum.totalAdvanceCredit || 0) + '</div><div class="member-kpi-top">পরবর্তী বকেয়া/করজে সমন্বয়যোগ্য</div></div>' +
           '</div>' +
 
@@ -715,8 +831,10 @@
           '<div class="member-due-grid">' +
             '<div class="due-card ' + (dues.monthly.isPaid ? 'paid' : 'monthly') + '"><div><b style="font-size:14px;' + (dues.monthly.isPaid ? 'color:var(--green);' : 'color:var(--red);') + '">' + (dues.monthly.isPaid ? '✓ মাসিক পেমেন্ট সম্পন্ন' : 'মোট বকেয়া মাসিক পেমেন্ট') + '</b><div style="font-size:22px;font-weight:800;margin:6px 0;">' + (dues.monthly.isPaid ? '৳ ০' : money(dues.monthly.amount)) + '</div><div style="font-size:11px;color:var(--muted);">' + (dues.monthly.isPaid ? 'সব শেয়ারের ' + esc(dues.monthly.monthStr) + ' পর্যন্ত পরিশোধিত' : 'চলমান হিসাব: ' + esc(dues.monthly.monthStr) + ' · শেষ তারিখ ' + esc(dues.monthly.deadline)) + '</div>' + (dues.monthly.offsetApplied > 0 ? '<div style="font-size:11px;color:var(--green);font-weight:700;margin-top:4px;">অতিরিক্ত জমা থেকে ' + money(dues.monthly.offsetApplied) + ' সমন্বয় করা হয়েছে</div>' : '') + '</div>' + (!dues.monthly.isPaid ? '<button class="btn danger" style="padding:8px 12px;margin-top:10px;font-size:12px;" onclick="quickPay(\'MONTHLY\')">বকেয়া শেয়ার পরিশোধ করুন</button>' : '') + '</div>' +
             (dues.extra ? '<div class="due-card extra"><div><b style="font-size:14px;color:var(--gold-dark);">অতিরিক্ত জমার ডিউ</b><div style="font-size:22px;font-weight:800;margin:6px 0;color:var(--gold-dark);">' + money(dues.extra.totalAmount || dues.extra.amount) + '</div><div style="font-size:12px;"><b>' + esc(dues.extra.title) + '</b></div><div style="font-size:11px;color:var(--red);margin-top:4px;">শেষ তারিখ: ' + esc(dues.extra.deadline) + '</div></div><button class="btn gold" style="padding:7px 11px;margin-top:10px;font-size:12px;" onclick="quickPay(\'EXTRA\', ' + dues.extra.amount + ', \'' + esc(dues.extra.memberId || '') + '\', \'' + esc(dues.extra.demandId) + '\')">জমা দিন</button></div>' : '') +
-            (dues.korje ? '<div class="due-card ' + (dues.korje.isPaid ? 'paid' : 'korje') + '"><div><b style="font-size:14px;color:var(--blue);">' + (dues.korje.isPaid ? '✓ ইনস্টলমেন্ট সম্পন্ন' : 'করজে হাসানা ইনস্টলমেন্ট') + '</b><div style="font-size:22px;font-weight:800;margin:6px 0;">' + (dues.korje.isPaid ? '৳ ০' : money(dues.korje.monthlyInstallment)) + '</div><div style="font-size:11px;color:var(--muted);">শেয়ার: ' + esc(dues.korje.memberId || '') + ' · শেষ তারিখ: ' + esc(dues.korje.deadline || dues.korje.installmentDay) + '</div><div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:4px;">নিট অবশিষ্ট: ' + money(dues.korje.remaining) + (dues.korje.offsetApplied > 0 ? ' (অতিরিক্ত থেকে ' + money(dues.korje.offsetApplied) + ' বিয়োগ)' : '') + '</div></div>' + (!dues.korje.isPaid ? '<button class="btn primary" style="padding:7px 11px;margin-top:10px;font-size:12px;" onclick="quickPay(\'INSTALLMENT\', ' + dues.korje.monthlyInstallment + ', \'' + esc(dues.korje.memberId || '') + '\', \'' + esc(dues.korje.korjeId) + '\')">ইনস্টলমেন্ট দিন</button>' : '') + '</div>' : '') +
+            korjeCardsHtml +
           '</div>' +
+
+          korjeHistoryHtml +
 
           '<div class="member-panel member-recent-panel"><h3 style="margin:0 0 12px;color:var(--blue);font-size:16px;">🧾 সাম্প্রতিক পেমেন্ট</h3><div class="member-recent-list">' + recentHtml + '</div></div>' +
 
@@ -778,7 +896,7 @@
         }).join('');
 
         const hasPurchases = myPurchases.some(pf => pf.Amount_Due > 0);
-        const hasKorje = Boolean(dues.korje);
+        const hasKorje = myActiveKorje.length > 0;
 
         target.innerHTML =
           '<div class="card" style="border-top:5px solid var(--blue);">' +
@@ -788,11 +906,18 @@
                 '<select name="paymentType" id="payTypeSelect" onchange="togglePaymentTypeFields(\'member\')" required>' +
                   '<option value="MONTHLY">মাসিক পেমেন্ট (৫,০০০ ৳ / শেয়ার)</option>' +
                   '<option value="EXTRA">সাধারণ বা অতিরিক্ত জমা</option>' +
-                  (hasKorje ? '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' : '') +
+                  (hasKorje ? '<option value="INSTALLMENT">করজে হাসানা পরিশোধ</option>' : '') +
                   (hasPurchases ? '<option value="SALE_INSTALLMENT">ক্রয়কৃত পণ্যের কিস্তি (সেলস পোর্টফোলিও)</option>' : '') +
                 '</select>' +
               '</label>' +
               '<label>সর্বমোট জমার পরিমাণ (৳)<input name="amount" id="payAmountInput" type="number" step="0.01" min="1" readonly style="background:#EDF7F0;font-weight:800;color:var(--blue);"></label>' +
+
+              (hasKorje ?
+                '<label class="wide hidden" id="memberKorjeGroup">কোন করজে হাসানা পরিশোধ করছেন?' +
+                  '<select id="payKorjeSelect" onchange="onSelectPayKorje()">' +
+                    myActiveKorje.map(k => '<option value="' + esc(k.korjeId) + '" data-amt="' + k.remaining + '" data-mid="' + esc(k.memberId) + '" data-loan="' + esc(k.loanNo) + '">' + esc(k.loanNo) + ' (তারিখ: ' + esc(k.issueDate) + ') — বাকি: ' + money(k.remaining) + ' | শেষ তারিখ: ' + esc(k.deadline) + '</option>').join('') +
+                  '</select>' +
+                '</label>' : '') +
 
               (hasPurchases ?
                 '<label class="wide hidden" id="memberPortfolioGroup">কোন পণ্যের কিস্তি দিচ্ছেন?' +
@@ -816,7 +941,7 @@
                   '<select id="payYearSelect" style="margin-top:0;">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
                 '</div>' +
               '</label>' +
-              '<label class="hidden" id="memberSaleMonthGroup">কোন কিস্তির মাস (যেমন: November-2026)<input id="paySaleMonthInput" placeholder="November-2026"></label>' +
+              '<label class="hidden" id="memberSaleMonthGroup">কোন কিস্তির মাস / বিবরণ<input id="paySaleMonthInput" placeholder="November-2026 বা Loan-14"></label>' +
               '<label>পেমেন্ট মেথড<select name="method" required><option value="">সিলেক্ট করুন</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option><option value="Bank">Bank Deposit</option><option value="Cash">Cash (নগদ)</option></select></label>' +
               '<label class="wide">Transaction ID / রসিদ নম্বর<input name="transactionId" required placeholder="যেমন: TR984X72"></label>' +
               '<label>টাকা পাঠানোর তারিখ<input name="paymentDate" type="date" value="' + todayStr + '" max="' + todayStr + '" required></label>' +
@@ -840,6 +965,13 @@
             payload.targetMemberId = (opt && opt.dataset.mid) || r.profile.Member_ID;
             payload.forMonth = ($('paySaleMonthInput') && $('paySaleMonthInput').value.trim()) || 'কিস্তি';
             payload.amount = Number($('payAmountInput').value || 0);
+          } else if (pType === 'INSTALLMENT') {
+            const sel = $('payKorjeSelect');
+            const opt = sel && sel.options[sel.selectedIndex];
+            payload.refId = sel ? sel.value : payload.refId;
+            payload.targetMemberId = (opt && opt.dataset.mid) || r.profile.Member_ID;
+            payload.forMonth = ($('paySaleMonthInput') && $('paySaleMonthInput').value.trim()) || (opt && opt.dataset.loan) || 'করজে হাসানা';
+            payload.amount = Number($('payAmountInput').value || 0);
           } else {
             const shareAllocations = [];
             document.querySelectorAll('.pay-share-cb:checked').forEach(cb => {
@@ -853,7 +985,7 @@
               return;
             }
             payload.shareAllocations = shareAllocations;
-            payload.forMonth = pType === 'MONTHLY' ? ($('payMonthSelect').value.trim() + ' ' + $('payYearSelect').value.trim()) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+            payload.forMonth = pType === 'MONTHLY' ? ($('payMonthSelect').value.trim() + ' ' + $('payYearSelect').value.trim()) : 'সাধারণ জমা';
           }
 
           const res = await callServer('apiSubmitPayment', SESSION_TOKEN, payload);
@@ -903,6 +1035,31 @@
       $('portfolioModal').classList.remove('hidden');
     }
 
+    function quickPayKorje(korjeId, amount, memberId, loanNo) {
+      openMemberSection('pay');
+      setTimeout(() => {
+        const typeEl = $('payTypeSelect');
+        if (typeEl) {
+          typeEl.value = 'INSTALLMENT';
+          togglePaymentTypeFields('member');
+        }
+        if ($('payKorjeSelect')) $('payKorjeSelect').value = korjeId;
+        if ($('payAmountInput')) $('payAmountInput').value = amount;
+        if ($('paySaleMonthInput')) $('paySaleMonthInput').value = loanNo || 'করজে হাসানা';
+        if ($('payRefIdHidden')) $('payRefIdHidden').value = korjeId;
+      }, 60);
+    }
+
+    function onSelectPayKorje() {
+      const sel = $('payKorjeSelect');
+      if (!sel) return;
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return;
+      if ($('payAmountInput')) $('payAmountInput').value = opt.dataset.amt || 0;
+      if ($('paySaleMonthInput')) $('paySaleMonthInput').value = opt.dataset.loan || 'করজে হাসানা';
+      if ($('payRefIdHidden')) $('payRefIdHidden').value = sel.value;
+    }
+
     function quickPayPortfolio(portfolioId, amount, custMemberId, nextMonth) {
       openMemberSection('pay');
       setTimeout(() => {
@@ -934,7 +1091,7 @@
     }
 
     function recalcSharePayTotal() {
-      if ($('payTypeSelect') && $('payTypeSelect').value === 'SALE_INSTALLMENT') return;
+      if ($('payTypeSelect') && ['SALE_INSTALLMENT', 'INSTALLMENT'].includes($('payTypeSelect').value)) return;
       let total = 0;
       const cbs = document.querySelectorAll('.pay-share-cb');
       let allChecked = cbs.length > 0;
@@ -1005,15 +1162,21 @@
 
       if (context === 'member') {
         const isSale = type === 'SALE_INSTALLMENT';
+        const isKorje = type === 'INSTALLMENT';
+        const isSpecial = isSale || isKorje;
         if ($('memberPortfolioGroup')) $('memberPortfolioGroup').classList.toggle('hidden', !isSale);
-        if ($('memberSaleMonthGroup')) $('memberSaleMonthGroup').classList.toggle('hidden', !isSale);
-        if ($('memberSharePickerWrap')) $('memberSharePickerWrap').classList.toggle('hidden', isSale);
+        if ($('memberKorjeGroup')) $('memberKorjeGroup').classList.toggle('hidden', !isKorje);
+        if ($('memberSaleMonthGroup')) $('memberSaleMonthGroup').classList.toggle('hidden', !isSpecial);
+        if ($('memberSharePickerWrap')) $('memberSharePickerWrap').classList.toggle('hidden', isSpecial);
         if (monthGrp) monthGrp.style.display = type === 'MONTHLY' ? 'block' : 'none';
 
         const amtInput = $('payAmountInput');
         if (isSale) {
           if (amtInput) { amtInput.readOnly = false; amtInput.style.background = '#FFF'; }
           onSelectPayPortfolio();
+        } else if (isKorje) {
+          if (amtInput) { amtInput.readOnly = false; amtInput.style.background = '#FFF'; }
+          onSelectPayKorje();
         } else {
           if (amtInput) { amtInput.readOnly = true; amtInput.style.background = '#EDF7F0'; }
           if (type === 'MONTHLY' && APP_DATA && APP_DATA.shares) {
@@ -1023,13 +1186,6 @@
             });
           } else if (type === 'EXTRA') {
             document.querySelectorAll('.share-amt-input').forEach(inp => inp.value = '');
-          } else if (type === 'INSTALLMENT' && APP_DATA && APP_DATA.dues && APP_DATA.dues.korje) {
-            document.querySelectorAll('.pay-share-cb').forEach(cb => {
-              const isK = cb.dataset.mid === APP_DATA.dues.korje.memberId;
-              cb.checked = isK;
-              const inp = document.querySelector('.share-amt-input[data-mid="' + cb.dataset.mid + '"]');
-              if (inp) inp.value = isK ? APP_DATA.dues.korje.monthlyInstallment : 0;
-            });
           }
           recalcSharePayTotal();
         }
@@ -1137,7 +1293,7 @@
 
       if (tab === 'overview') renderAdminOverview();
       if (tab === 'investments') renderInvestmentsTab();
-      if (tab === 'payments') content.innerHTML = '<div class="card"><h3 style="margin:0 0 16px;color:var(--blue);">পেমেন্ট আবেদনের তালিকা</h3>' + paymentTable(APP_DATA.payments, true) + '</div>';
+      if (tab === 'payments') renderAdminPaymentsTab();
       if (tab === 'reports') renderReportsTabInstant();
       if (tab === 'expenses') renderExpensesTab();
       if (tab === 'korje') renderKorjeTab();
@@ -1188,39 +1344,90 @@
       const allType = Math.max(1, ...Object.values(payTypes));
       const typeHtml = [['মাসিক জমা', payTypes.MONTHLY], ['অতিরিক্ত জমা', payTypes.EXTRA], ['করজে হাসানা', payTypes.INSTALLMENT]].map(([k, v], i) => '<div class="category-row"><div class="category-head"><span>' + k + '</span><b>' + money(v) + '</b></div><div class="mini-track"><span style="width:' + (v / allType * 100) + '%;background:' + (i === 1 ? 'linear-gradient(90deg,#D9AA4E,#8E6319)' : 'linear-gradient(90deg,#259050,#0D4A27)') + '"></span></div></div>').join('');
 
-      const recent = payments.slice(0, 7);
+      const recent = payments.slice(0, 10);
+      const ovExportBtns = registerExport('overview', {
+        title: 'সামগ্রিক আর্থিক সারসংক্ষেপ ও সাম্প্রতিক লেনদেন',
+        filename: 'QIA_Financial_Overview',
+        summary: [
+          ['হাতে থাকা হ্যান্ড ক্যাশ', money(s.netHandCash)],
+          ['মোট শেয়ার তহবিল জমা', money(s.organizationTotal)],
+          ['মোট সাধারণ খরচ', money(s.organizationExpense)],
+          ['মোট বিনিয়োগ (Cost)', money(s.totalInvestedCost)],
+          ['বিনিয়োগ থেকে আদায়', money(s.totalPortfolioRecovered)],
+          ['বিনিয়োগে বাকি পাওনা', money(s.totalPortfolioDue)],
+          ['মোট প্রত্যাশিত মুনাফা', money(s.totalExpectedProfit)],
+          ['করজে হাসানা বাকি', money(s.totalKorjeDue)]
+        ],
+        headers: ['শেয়ার আইডি', 'পেমেন্ট আইডি', 'ধরণ', 'পরিমাণ', 'মাস/বিবরণ', 'তারিখ', 'মেথড', 'TrxID', 'স্ট্যাটাস'],
+        rows: recent.map(p => [p.Member_ID, p.Payment_ID, p.Payment_Type, p.Amount, p.For_Month, p.Payment_Date, p.Payment_Method, p.Transaction_ID, p.Status])
+      });
+
       $('workspaceContent').innerHTML =
-        '<div class="admin-hero"><div><h2>' + (APP_DATA.isMasterAdmin ? 'Master Admin Dashboard' : 'Sub-Admin Dashboard') + '</h2><p>হ্যান্ড ক্যাশ, শেয়ার তহবিল ও সেলস পোর্টফোলিও বিনিয়োগের পূর্ণাঙ্গ চিত্র</p></div><button class="btn ghost" style="background:#ffffff18;color:#fff;border-color:#ffffff55" onclick="loadAdmin()">↻ রিফ্রেশ</button></div>' +
+        '<div class="admin-hero"><div><h2>' + (APP_DATA.isMasterAdmin ? 'Master Admin Dashboard' : 'Sub-Admin Dashboard') + '</h2><p>হ্যান্ড ক্যাশ, শেয়ার তহবিল, করজে হাসানা ও সেলস পোর্টফোলিও বিনিয়োগের পূর্ণাঙ্গ চিত্র</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;">' + ovExportBtns + '<button class="btn ghost" style="background:#ffffff18;color:#fff;border-color:#ffffff55" onclick="loadAdmin()">↻ রিফ্রেশ</button></div></div>' +
         '<div class="admin-kpi-grid">' +
-          '<div class="admin-kpi" style="--tint:#d7f5e2;border:1.5px solid #96d9ae"><div class="admin-kpi-label">💵 হাতে থাকা হ্যান্ড ক্যাশ</div><div class="admin-kpi-value" style="color:#0D4A27">' + money(s.netHandCash || 0) + '</div><div class="admin-kpi-note">তহবিল − খরচ − বিনিয়োগ + আদায়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#d7f5e2;border:1.5px solid #96d9ae"><div class="admin-kpi-label">💵 হাতে থাকা হ্যান্ড ক্যাশ</div><div class="admin-kpi-value" style="color:#0D4A27">' + money(s.netHandCash || 0) + '</div><div class="admin-kpi-note">তহবিল − খরচ − বিনিয়োগ + আদায় − করজে বাকি</div></div>' +
           '<div class="admin-kpi" style="--tint:#E5F4EB"><div class="admin-kpi-label">🏦 মোট শেয়ার তহবিল জমা</div><div class="admin-kpi-value">' + money(s.organizationTotal || 0) + '</div><div class="admin-kpi-note">খরচ: ' + money(s.organizationExpense || 0) + ' | নিট: ' + money(s.currentBalance || 0) + '</div></div>' +
           '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">💼 মোট বিনিয়োগ (Cost)</div><div class="admin-kpi-value" style="color:#8E6319">' + money(s.totalInvestedCost || 0) + '</div><div class="admin-kpi-note">' + (s.portfolioCount || 0) + 'টি সেলস পোর্টফোলিও</div></div>' +
           '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">✅ বিনিয়োগ থেকে আদায়</div><div class="admin-kpi-value" style="color:#137333">' + money(s.totalPortfolioRecovered || 0) + '</div><div class="admin-kpi-note">ডাউন পেমেন্ট + কিস্তি আদায়</div></div>' +
           '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">📌 বিনিয়োগে বাকি পাওনা</div><div class="admin-kpi-value" style="color:#bd423b">' + money(s.totalPortfolioDue || 0) + '</div><div class="admin-kpi-note">বিক্রয় মূল্য: ' + money(s.totalSellingValue || 0) + '</div></div>' +
           '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">📈 মোট প্রত্যাশিত মুনাফা</div><div class="admin-kpi-value" style="color:#8E6319">' + money(s.totalExpectedProfit || 0) + '</div><div class="admin-kpi-note">সব পোর্টফোলিও থেকে গ্রস লাভ</div></div>' +
-          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">👥 সক্রিয় ও হালনাগাদ শেয়ার</div><div class="admin-kpi-value">' + paidCount + ' / ' + active.length + ' টি</div><div class="admin-kpi-note">' + dueCount + ' টি শেয়ার বকেয়া আছে</div></div>' +
-          '<div class="admin-kpi" style="--tint:#fff6df"><div class="admin-kpi-label">⏳ অপেক্ষমাণ আবেদন</div><div class="admin-kpi-value" style="color:#8E6319">' + pending + ' টি</div><div class="admin-kpi-note">অনুমোদনের অপেক্ষায়</div></div>' +
+          '<div class="admin-kpi" style="--tint:#fff0ed"><div class="admin-kpi-label">🤝 করজে হাসানা বকেয়া</div><div class="admin-kpi-value" style="color:#bd423b">' + money(s.totalKorjeDue || 0) + '</div><div class="admin-kpi-note">আদায়: ' + money(s.totalKorjePaid || 0) + ' / মোট: ' + money(s.totalKorjePrincipal || 0) + '</div></div>' +
+          '<div class="admin-kpi" style="--tint:#e9f8ef"><div class="admin-kpi-label">👥 হালনাগাদ শেয়ার ও আবেদন</div><div class="admin-kpi-value">' + paidCount + ' / ' + active.length + ' টি</div><div class="admin-kpi-note">বকেয়া: ' + dueCount + ' · অপেক্ষমাণ: ' + pending + '</div></div>' +
         '</div>' +
         '<div class="admin-alert"><div><b>📌 ' + MONTH_NAMES[month] + ' ' + year + ' পর্যন্ত শেয়ার পেমেন্ট অবস্থা</b><div style="font-size:12px;color:#7C5815">' + paidCount + ' টি শেয়ার পরিশোধিত · ' + dueCount + ' টি শেয়ার বকেয়া</div></div><div style="font-size:24px;font-weight:800;color:#8E6319">' + payRatio + '%</div></div>' +
         '<div class="admin-analytics-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">📈 ৬ মাসের জমার প্রবণতা <span class="admin-chart-sub">Ledger ভিত্তিক</span></h3><div class="bar-chart">' + monthlyChart + '</div></div>' +
         '<div class="admin-chart-card"><h3 class="admin-chart-title">👥 শেয়ার পেমেন্ট অগ্রগতি</h3><div class="donut-layout"><div class="donut" style="--paid:' + payRatio + '%;--pending:' + (payRatio + pendingRatio) + '%"><div class="donut-center"><strong>' + payRatio + '%</strong><span>পরিশোধ হার</span></div></div><div class="legend"><div class="legend-row"><i class="legend-dot" style="background:#137333"></i>পরিশোধিত শেয়ার <b>' + paidCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#D9AA4E"></i>বকেয়া শেয়ার <b>' + dueCount + ' টি</b></div><div class="legend-row"><i class="legend-dot" style="background:#E7F0EA"></i>মোট সক্রিয় <b>' + active.length + ' টি</b></div></div></div></div></div>' +
         '<div class="admin-mini-grid"><div class="admin-chart-card"><h3 class="admin-chart-title">💸 খরচের খাতভিত্তিক চিত্র</h3>' + catHtml + '</div><div class="admin-chart-card"><h3 class="admin-chart-title">💰 জমার ধরন অনুযায়ী মোট</h3>' + typeHtml + '</div></div>' +
-        '<div class="admin-chart-card"><h3 class="admin-chart-title">🧾 সাম্প্রতিক পেমেন্ট আবেদন <span class="admin-chart-sub">সর্বশেষ ৭টি</span></h3>' + (recent.length ? paymentTable(recent, true) : '<p class="admin-chart-sub">কোনো পেমেন্ট রেকর্ড নেই</p>') + '</div>';
+        '<div class="admin-chart-card"><h3 class="admin-chart-title">🧾 সাম্প্রতিক পেমেন্ট আবেদন <span class="admin-chart-sub">সর্বশেষ ৭টি</span></h3>' + (recent.slice(0, 7).length ? paymentTable(recent.slice(0, 7), true) : '<p class="admin-chart-sub">কোনো পেমেন্ট রেকর্ড নেই</p>') + '</div>';
     }
 
-    // ==========================================
-    // 💼 INVESTMENT & SALES PORTFOLIOS (ADMIN)
-    // ==========================================
+    // Payments Tab with Export
+    function renderAdminPaymentsTab() {
+      const rows = APP_DATA.payments || [];
+      const btns = registerExport('payments', {
+        title: 'সকল পেমেন্ট আবেদনের তালিকা',
+        filename: 'QIA_Payment_History',
+        summary: [['মোট রেকর্ড', rows.length + ' টি'], ['অনুমোদিত', rows.filter(x => x.Status === 'APPROVED').length + ' টি'], ['অপেক্ষমাণ', rows.filter(x => x.Status === 'PENDING').length + ' টি']],
+        headers: ['শেয়ার আইডি', 'পেমেন্ট আইডি', 'ধরণ', 'পরিমাণ (৳)', 'বিবরণ/মাস', 'পাঠানোর তারিখ', 'মেথড', 'TrxID', 'স্ট্যাটাস'],
+        rows: rows.map(p => [p.Member_ID, p.Payment_ID, p.Payment_Type, p.Amount, p.For_Month, p.Payment_Date, p.Payment_Method, p.Transaction_ID, p.Status])
+      });
+
+      $('workspaceContent').innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">' +
+            '<h3 style="margin:0;color:var(--blue);">পেমেন্ট আবেদনের তালিকা (' + rows.length + 'টি)</h3>' +
+            btns +
+          '</div>' +
+          paymentTable(rows, true) +
+        '</div>';
+    }
+
+    // Investments Tab with Export
     function renderInvestmentsTab() {
       const list = APP_DATA.salesPortfolios || [];
       const s = APP_DATA.stats || {};
       const canEdit = hasPerm('investments_edit');
 
+      const btns = registerExport('investments', {
+        title: 'বিনিয়োগ ও সেলস পোর্টফোলিও তালিকা',
+        filename: 'QIA_Sales_Portfolios',
+        summary: [
+          ['মোট পোর্টফোলিও', list.length + ' টি'],
+          ['মোট বিনিয়োগ (Cost)', money(s.totalInvestedCost)],
+          ['মোট বিক্রয় মূল্য', money(s.totalSellingValue)],
+          ['মোট আদায়কৃত', money(s.totalPortfolioRecovered)],
+          ['মাঠে বাকি পাওনা', money(s.totalPortfolioDue)],
+          ['মোট প্রত্যাশিত মুনাফা', money(s.totalExpectedProfit)]
+        ],
+        headers: ['পোর্টফোলিও', 'ইনভয়েস নং', 'তারিখ', 'ক্রেতা', 'ফোন', 'পণ্য', 'ক্রয় মূল্য', 'বিক্রয় মূল্য', 'মোট লাভ', 'আদায়কৃত', 'বাকি পাওনা', 'শেষ তারিখ', 'স্ট্যাটাস'],
+        rows: list.map(pf => [pf.Portfolio_Title, pf.Invoice_No, pf.Issue_Date, pf.Customer_Name, pf.Customer_Phone, pf.Item_Description, pf.Cost_Price, pf.Total_Price, pf.Gross_Profit, pf.Down_Payment + pf.Total_Installments_Paid, pf.Amount_Due, pf.Maturity_Date, pf.Status])
+      });
+
       $('workspaceContent').innerHTML =
         '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
             '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">💼 বিনিয়োগ ও সেলস পোর্টফোলিও (' + list.length + 'টি)</h3><div style="font-size:13px;color:var(--muted);">মোট বিনিয়োগ: <b>' + money(s.totalInvestedCost) + '</b> · আদায়: <b style="color:var(--green);">' + money(s.totalPortfolioRecovered) + '</b> · বাকি পাওনা: <b style="color:var(--red);">' + money(s.totalPortfolioDue) + '</b> · মোট লাভ: <b style="color:var(--gold-dark);">' + money(s.totalExpectedProfit) + '</b></div></div>' +
-            (canEdit ? '<button class="btn primary" onclick="showCreatePortfolioForm()">＋ নতুন সেলস পোর্টফোলিও খুলুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' + btns + (canEdit ? '<button class="btn primary" onclick="showCreatePortfolioForm()">＋ নতুন পোর্টফোলিও</button>' : '') + '</div>' +
           '</div>' +
           '<div id="portfolioFormArea"></div>' +
           (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো সেলস পোর্টফোলিও যুক্ত করা হয়নি।</p>' :
@@ -1331,8 +1538,8 @@
       const perShare = profit / shareCnt;
       if ($('pfPreviewBox')) {
         $('pfPreviewBox').innerHTML =
-          'মোট লাভ (Gross Profit): <b>' + money(profit) + '</b> · কিস্তিযোগ্য বাকি: <b>' + money(due) + '</b> · মাসিক কিস্তি: <b>' + money(monthly) + '</b> · ' +
-          'শেয়ারপ্রতি লাভ (' + shareCnt + ' শেয়ারে): <b style="color:var(--green);">' + money(perShare) + '</b> (মাসিক ' + money(perShare / dur) + ')';
+          'মোট লাভ: <b>' + money(profit) + '</b> · কিস্তিযোগ্য বাকি: <b>' + money(due) + '</b> · মাসিক কিস্তি: <b>' + money(monthly) + '</b> · ' +
+          'শেয়ারপ্রতি লাভ (' + shareCnt + ' শেয়ারে): <b style="color:var(--green);">' + money(perShare) + '</b>';
       }
     }
 
@@ -1343,6 +1550,22 @@
       const profs = (APP_DATA.salesProfitShares || []).filter(x => x.Portfolio_ID === portfolioId);
       const canEdit = hasPerm('investments_edit');
       const nextPending = sched.find(x => x.Status !== 'PAID');
+
+      const schedBtns = registerExport('pf_sched_' + portfolioId, {
+        title: pf.Portfolio_Title + ' (' + pf.Invoice_No + ') — কিস্তির সিডিউল',
+        filename: 'QIA_' + pf.Invoice_No + '_Schedule',
+        summary: [['ক্রেতা', pf.Customer_Name], ['পণ্য', pf.Item_Description], ['বিক্রয় মূল্য', money(pf.Total_Price)], ['মোট আদায়', money(pf.Down_Payment + pf.Total_Installments_Paid)], ['বাকি', money(pf.Amount_Due)]],
+        headers: ['#', 'মাস', 'কিস্তি (৳)', 'আদায় (৳)', 'অবশিষ্ট বাকি (৳)', 'মন্তব্য / রসিদ', 'স্ট্যাটাস'],
+        rows: sched.map(ins => [ins.Seq_No, ins.Month_Label, ins.Installment_Amount, ins.Paid_Amount, ins.Remaining_Due, ins.Remarks, ins.Status])
+      });
+
+      const profBtns = registerExport('pf_prof_' + portfolioId, {
+        title: pf.Portfolio_Title + ' (' + pf.Invoice_No + ') — শেয়ার মুনাফা বণ্টন',
+        filename: 'QIA_' + pf.Invoice_No + '_Profits',
+        summary: [['মোট লাভ', money(pf.Gross_Profit)], ['অংশগ্রহণকারী শেয়ার', profs.length + 'টি'], ['শেয়ারপ্রতি মুনাফা', money(pf.Profit_Per_Share)]],
+        headers: ['শেয়ার আইডি', 'সদস্যের নাম', 'শেয়ারপ্রতি মুনাফা (৳)', 'মাসিক মুনাফা (৳)', 'নোট'],
+        rows: profs.map(pr => [pr.Member_ID, pr.Member_Name, pr.Profit_Per_Share, pr.Profit_Per_Month, pr.Note])
+      });
 
       $('portfolioModalTitle').textContent = pf.Portfolio_Title + ' (' + pf.Invoice_No + ')';
       $('portfolioModalBody').innerHTML =
@@ -1373,12 +1596,12 @@
             '</form>' +
           '</div>' : '') +
 
-        '<h4 style="margin:0 0 8px;color:var(--blue);">📅 কিস্তির সিডিউল (' + sched.length + ' মাস)</h4>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;flex-wrap:wrap;gap:8px;"><h4 style="margin:0;color:var(--blue);">📅 কিস্তির সিডিউল (' + sched.length + ' মাস)</h4>' + schedBtns + '</div>' +
         '<div class="table-wrap" style="margin-bottom:18px;"><table><thead><tr><th>#</th><th>মাস</th><th>কিস্তি</th><th>আদায়</th><th>বাকি</th><th>মন্তব্য / রসিদ</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
         sched.map(ins => '<tr><td>' + ins.Seq_No + '</td><td><b>' + esc(ins.Month_Label) + '</b></td><td>' + money(ins.Installment_Amount) + '</td><td>' + money(ins.Paid_Amount) + '</td><td><b>' + money(ins.Remaining_Due) + '</b></td><td><span style="font-size:12px;color:var(--muted);">' + esc(ins.Remarks || '-') + '</span></td><td>' + statusBadge(ins.Status) + '</td></tr>').join('') +
         '</tbody></table></div>' +
 
-        '<h4 style="margin:0 0 8px;color:var(--blue);">💰 শেয়ার মুনাফা বণ্টন (' + profs.length + 'টি শেয়ার)</h4>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;flex-wrap:wrap;gap:8px;"><h4 style="margin:0;color:var(--blue);">💰 শেয়ার মুনাফা বণ্টন (' + profs.length + 'টি শেয়ার)</h4>' + profBtns + '</div>' +
         '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>সদস্যের নাম</th><th>শেয়ারপ্রতি মুনাফা</th><th>মাসিক মুনাফা</th><th>নোট</th></tr></thead><tbody>' +
         profs.map(pr => '<tr><td><b>' + esc(pr.Member_ID) + '</b></td><td>' + esc(pr.Member_Name) + '</td><td><b style="color:var(--green);">' + money(pr.Profit_Per_Share) + '</b></td><td>' + money(pr.Profit_Per_Month) + '</td><td>' + esc(pr.Note || '-') + '</td></tr>').join('') +
         '</tbody></table></div>';
@@ -1407,7 +1630,9 @@
       if (r.ok) { await loadAdmin(); adminTab('investments'); }
     }
 
-    // Reports
+    // ==========================================
+    // 📊 REPORTS (BOTH PAID & DUE + PRINT/EXCEL)
+    // ==========================================
     function renderReportsTabInstant() {
       const now = new Date();
       const billRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -1417,7 +1642,7 @@
       $('workspaceContent').innerHTML =
         '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
-            '<h3 style="margin:0;color:var(--blue);font-size:20px;">📊 আর্থিক অ্যানালিটিক্স ও শেয়ার পেমেন্ট রিপোর্ট</h3>' +
+            '<h3 style="margin:0;color:var(--blue);font-size:20px;">📊 মাসিক আয়-ব্যয়, পরিশোধিত ও বকেয়া রিপোর্ট</h3>' +
             '<div style="display:flex;gap:10px;">' +
               '<select id="repY" onchange="computeReports()">' + [currentYear-1, currentYear, currentYear+1, currentYear+2].map(y => '<option value="' + y + '" ' + (y === currentYear ? 'selected' : '') + '>' + y + ' সাল</option>').join('') + '</select>' +
               '<select id="repM" onchange="computeReports()">' + MONTH_NAMES.map((m, idx) => '<option value="' + idx + '" ' + (idx === currentMonth ? 'selected' : '') + '>' + m + '</option>').join('') + '</select>' +
@@ -1434,8 +1659,8 @@
       const targetMonthStr = MONTH_NAMES[mIdx] + ' ' + y;
 
       const activeMembers = APP_DATA.members.filter(m => m.Status === 'ACTIVE');
-      let monthTotal = 0;
-      const paidMemberIds = new Set();
+      let monthDepositTotal = 0;
+      const paidMemberMap = Object.create(null);
       const totalPaidUpToMonth = Object.create(null);
 
       (APP_DATA.payments || []).forEach(p => {
@@ -1446,8 +1671,10 @@
           const dateMatch = pDate && !isNaN(pDate.getTime()) && (pDate.getFullYear() === y && pDate.getMonth() === mIdx);
 
           if (pMonth === targetMonthStr || pMonth.indexOf(targetMonthStr) !== -1 || (!pMonth && dateMatch)) {
-            monthTotal += Number(p.Amount || 0);
-            if (p.Payment_Type === 'MONTHLY') paidMemberIds.add(mid);
+            monthDepositTotal += Number(p.Amount || 0);
+            if (p.Payment_Type === 'MONTHLY') {
+              paidMemberMap[mid] = (paidMemberMap[mid] || 0) + Number(p.Amount || 0);
+            }
           }
 
           if (p.Payment_Type === 'MONTHLY' || p.Payment_Type === 'EXTRA') {
@@ -1459,16 +1686,31 @@
       const monthsRequiredFromStart = Math.max(0, (y - 2026) * 12 + mIdx + 1);
       const requiredCumulative = monthsRequiredFromStart * 5000;
 
+      const paidMembers = [];
+      const dueMembers = [];
       activeMembers.forEach(m => {
-        if ((totalPaidUpToMonth[m.Member_ID] || 0) >= requiredCumulative && requiredCumulative > 0) {
-          paidMemberIds.add(m.Member_ID);
+        const directPaid = paidMemberMap[m.Member_ID] || 0;
+        const cumPaid = totalPaidUpToMonth[m.Member_ID] || 0;
+        const isCovered = directPaid > 0 || (requiredCumulative > 0 && cumPaid >= requiredCumulative);
+        if (isCovered) {
+          paidMembers.push(Object.assign({}, m, { Paid_This_Month: directPaid > 0 ? directPaid : 5000 }));
+        } else {
+          dueMembers.push(m);
         }
       });
 
-      const paidCount = activeMembers.filter(m => paidMemberIds.has(m.Member_ID)).length;
-      const dueCount = Math.max(0, activeMembers.length - paidCount);
+      // নির্বাচিত মাসের খরচ হিসাব
+      const monthExpenses = (APP_DATA.expenses || []).filter(e => e.Exp_Year === y && e.Exp_Month === mIdx);
+      const monthExpenseTotal = monthExpenses.reduce((s, e) => s + Number(e.Amount || 0), 0);
+      const monthNet = monthDepositTotal - monthExpenseTotal;
+
+      const paidCount = paidMembers.length;
+      const dueCount = dueMembers.length;
       const percentage = activeMembers.length ? Math.round((paidCount / activeMembers.length) * 100) : 0;
-      window.LATEST_DUE_MEMBERS = activeMembers.filter(m => !paidMemberIds.has(m.Member_ID));
+
+      window.LATEST_PAID_MEMBERS = paidMembers;
+      window.LATEST_DUE_MEMBERS = dueMembers;
+      window.LATEST_REPORT_LABEL = targetMonthStr;
 
       const monthlyBreakdown = new Array(12).fill(0);
       let yearTotal = 0;
@@ -1479,39 +1721,143 @@
         }
       });
 
+      const monthSummaryBtns = registerExport('rep_month_' + y + '_' + mIdx, {
+        title: targetMonthStr + ' — মাসিক পেমেন্ট ও আয়-ব্যয় স্টেটমেন্ট',
+        filename: 'QIA_Monthly_Report_' + y + '_' + (mIdx + 1),
+        summary: [
+          ['নির্বাচিত মাস', targetMonthStr],
+          ['মোট জমা (আয়)', money(monthDepositTotal)],
+          ['মোট খরচ (ব্যয়)', money(monthExpenseTotal)],
+          ['মাসিক নিট উদ্বৃত্ত', money(monthNet)],
+          ['পরিশোধিত শেয়ার', paidCount + ' টি'],
+          ['বকেয়া শেয়ার', dueCount + ' টি']
+        ],
+        headers: ['শেয়ার আইডি', 'নাম', 'শেয়ার নং', 'মোবাইল', 'অবস্থা (' + targetMonthStr + ')', 'টাকা (৳)'],
+        rows: [
+          ...paidMembers.map(m => [m.Member_ID, m.Full_Name, '#' + (m.Share_No || 1), m.Mobile || '-', 'পরিশোধিত', m.Paid_This_Month]),
+          ...dueMembers.map(m => [m.Member_ID, m.Full_Name, '#' + (m.Share_No || 1), m.Mobile || '-', 'বকেয়া', m.Monthly_Due || 5000])
+        ]
+      });
+
+      const yearlyBtns = registerExport('rep_year_' + y, {
+        title: y + ' সালের বার্ষিক আয় বিবরণী (১২ মাস)',
+        filename: 'QIA_Yearly_Report_' + y,
+        summary: [['বছর', y + ' সাল'], ['সর্বমোট বার্ষিক জমা', money(yearTotal)]],
+        headers: ['মাস', 'মোট জমা (৳)'],
+        rows: MONTH_NAMES.map((mn, i) => [mn + ' ' + y, monthlyBreakdown[i]])
+      });
+
       $('repBody').innerHTML =
         '<div class="card" style="border-top:5px solid var(--blue);background:#FAFDFA;margin-bottom:20px;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;"><b>' + targetMonthStr + '-এর জমার হিসাব</b><span style="font-size:22px;font-weight:700;color:var(--gold-dark);">' + money(monthTotal) + '</span></div>' +
-          '<div style="margin:16px 0 8px;"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>পরিশোধ হার: ' + percentage + '%</span><span>পরিশোধিত শেয়ার: ' + paidCount + ' / ' + activeMembers.length + ' টি</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + percentage + '%;"></div></div></div>' +
-          (dueCount > 0 ? '<div class="due-trigger-badge" onclick="showDueModal()">⚠️ বকেয়া থাকা শেয়ার: <b>' + dueCount + ' টি</b> (তালিকা দেখতে ক্লিক করুন)</div>' : '<span style="color:var(--green);font-weight:700;">✓ আলহামদুলিল্লাহ, এই মাসের সকল শেয়ারের পেমেন্ট সম্পন্ন!</span>') +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
+            '<b style="font-size:17px;color:var(--blue);">' + targetMonthStr + '-এর পূর্ণাঙ্গ হিসাব</b>' +
+            monthSummaryBtns +
+          '</div>' +
+          '<div class="purchase-meta-grid">' +
+            '<div class="purchase-stat">মোট আসলো (জমা)<b style="color:var(--green);">' + money(monthDepositTotal) + '</b></div>' +
+            '<div class="purchase-stat">মোট খরচ গেল<b style="color:var(--red);">' + money(monthExpenseTotal) + '</b></div>' +
+            '<div class="purchase-stat">মাসিক নিট উদ্বৃত্ত<b>' + money(monthNet) + '</b></div>' +
+            '<div class="purchase-stat">পরিশোধ হার<b>' + percentage + '% (' + paidCount + '/' + activeMembers.length + ')</b></div>' +
+          '</div>' +
+          '<div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:' + percentage + '%;"></div></div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">' +
+            '<div class="paid-trigger-badge" onclick="showPaidModal()">✅ পরিশোধ করেছেন: <b>' + paidCount + ' টি শেয়ার</b> (তালিকা দেখুন)</div>' +
+            (dueCount > 0 ? '<div class="due-trigger-badge" onclick="showDueModal()">⚠️ বকেয়া আছেন: <b>' + dueCount + ' টি শেয়ার</b> (তালিকা দেখুন)</div>' : '<span style="color:var(--green);font-weight:700;padding:8px;">✓ সকল শেয়ারের পেমেন্ট সম্পন্ন!</span>') +
+          '</div>' +
         '</div>' +
-        '<div class="card" style="border-top:5px solid var(--gold);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><b>' + y + ' সালের বার্ষিক আয় বিবরণী (১২ মাস)</b><span style="font-size:22px;font-weight:700;color:var(--blue);">' + money(yearTotal) + '</span></div><div class="table-wrap"><table><thead><tr>' + MONTH_NAMES.map(m => '<th>' + m + '</th>').join('') + '</tr></thead><tbody><tr>' + monthlyBreakdown.map(amt => '<td>' + money(amt) + '</td>').join('') + '</tr></tbody></table></div></div>';
+
+        '<div class="card" style="border-top:5px solid var(--gold);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">' +
+            '<div><b>' + y + ' সালের বার্ষিক আয় বিবরণী (১২ মাস)</b> · মোট: <span style="font-size:18px;font-weight:700;color:var(--blue);">' + money(yearTotal) + '</span></div>' +
+            yearlyBtns +
+          '</div>' +
+          '<div class="table-wrap"><table><thead><tr>' + MONTH_NAMES.map(m => '<th>' + m + '</th>').join('') + '</tr></thead><tbody><tr>' + monthlyBreakdown.map(amt => '<td>' + money(amt) + '</td>').join('') + '</tr></tbody></table></div>' +
+        '</div>';
+    }
+
+    function showPaidModal() {
+      const list = window.LATEST_PAID_MEMBERS || [];
+      const label = window.LATEST_REPORT_LABEL || '';
+      const btns = registerExport('paid_list', {
+        title: label + ' — পরিশোধিত শেয়ারদের তালিকা (' + list.length + 'টি)',
+        filename: 'QIA_Paid_List_' + label,
+        headers: ['শেয়ার আইডি', 'নাম', 'শেয়ার নং', 'জমার পরিমাণ (৳)', 'মোবাইল'],
+        rows: list.map(m => [m.Member_ID, m.Full_Name, '#' + (m.Share_No || 1), m.Paid_This_Month || 5000, m.Mobile || '-'])
+      });
+      $('dueModalTitle').textContent = label + ' — পরিশোধিত শেয়ার (' + list.length + 'টি)';
+      $('dueModalContent').innerHTML =
+        '<div style="margin-bottom:12px;">' + btns + '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>পরিশোধিত</th><th>মোবাইল</th></tr></thead><tbody>' +
+        list.map(m => '<tr><td><b>' + esc(m.Member_ID) + '</b></td><td>' + esc(m.Full_Name) + '</td><td>#' + (m.Share_No || 1) + '</td><td style="color:var(--green);font-weight:700;">' + money(m.Paid_This_Month || 5000) + '</td><td>' + (m.Mobile ? '📞 ' + esc(m.Mobile) : '-') + '</td></tr>').join('') +
+        '</tbody></table></div>';
+      $('dueModal').classList.remove('hidden');
     }
 
     function showDueModal() {
       const list = window.LATEST_DUE_MEMBERS || [];
-      $('dueModalContent').innerHTML = '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>মোট বকেয়া</th><th>মোবাইল</th></tr></thead><tbody>' +
+      const label = window.LATEST_REPORT_LABEL || '';
+      const btns = registerExport('due_list', {
+        title: label + ' — বকেয়া শেয়ারদের তালিকা (' + list.length + 'টি)',
+        filename: 'QIA_Due_List_' + label,
+        headers: ['শেয়ার আইডি', 'নাম', 'শেয়ার নং', 'মোট বকেয়া (৳)', 'মোবাইল'],
+        rows: list.map(m => [m.Member_ID, m.Full_Name, '#' + (m.Share_No || 1), m.Monthly_Due || 5000, m.Mobile || '-'])
+      });
+      $('dueModalTitle').textContent = label + ' — বকেয়া শেয়ার (' + list.length + 'টি)';
+      $('dueModalContent').innerHTML =
+        '<div style="margin-bottom:12px;">' + btns + '</div>' +
+        '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>মোট বকেয়া</th><th>মোবাইল</th></tr></thead><tbody>' +
         list.map(m => '<tr><td><b>' + esc(m.Member_ID) + '</b></td><td>' + esc(m.Full_Name) + '</td><td>#' + (m.Share_No || 1) + '</td><td style="color:var(--red);font-weight:700;">' + money(m.Monthly_Due || 0) + '</td><td>' + (m.Mobile ? '📞 ' + esc(m.Mobile) : '-') + '</td></tr>').join('') +
         '</tbody></table></div>';
       $('dueModal').classList.remove('hidden');
     }
 
-    // Expenses
+    // ==========================================
+    // 💸 EXPENSES WITH MONTH FILTER & EXPORT
+    // ==========================================
+    let EXP_FILTER_Y = 'ALL';
+    let EXP_FILTER_M = 'ALL';
+
     function renderExpensesTab() {
-      const list = APP_DATA.expenses || [];
-      const totalExp = list.reduce((s, e) => s + Number(e.Amount || 0), 0);
+      const allList = APP_DATA.expenses || [];
+      const years = Array.from(new Set(allList.map(e => e.Exp_Year).filter(Boolean))).sort((a, b) => b - a);
+      const filtered = allList.filter(e => {
+        if (EXP_FILTER_Y !== 'ALL' && Number(e.Exp_Year) !== Number(EXP_FILTER_Y)) return false;
+        if (EXP_FILTER_M !== 'ALL' && Number(e.Exp_Month) !== Number(EXP_FILTER_M)) return false;
+        return true;
+      });
+      const totalExp = filtered.reduce((s, e) => s + Number(e.Amount || 0), 0);
       const canEdit = hasPerm('expenses_edit');
+
+      const filterLabel = (EXP_FILTER_M === 'ALL' ? 'সকল মাস' : MONTH_NAMES[Number(EXP_FILTER_M)]) + ' ' + (EXP_FILTER_Y === 'ALL' ? 'সকল সাল' : EXP_FILTER_Y);
+      const btns = registerExport('expenses_export', {
+        title: 'খরচের হিসাব (' + filterLabel + ')',
+        filename: 'QIA_Expenses_' + (EXP_FILTER_Y === 'ALL' ? 'All' : EXP_FILTER_Y) + '_' + (EXP_FILTER_M === 'ALL' ? 'All' : (Number(EXP_FILTER_M) + 1)),
+        summary: [['সময়কাল', filterLabel], ['মোট খরচের সংখ্যা', filtered.length + ' টি'], ['মোট খরচের পরিমাণ', money(totalExp)]],
+        headers: ['আইডি', 'তারিখ', 'খাত / শিরোনাম', 'পরিমাণ (৳)', 'প্রাপক / অনুমোদনকারী', 'ভাউচার নং', 'মেথড', 'বিবরণ'],
+        rows: filtered.map(e => [e.Expense_ID, e.Expense_Date, e.Category, e.Amount, e.Approved_By, e.Voucher_No, e.Payment_Method, e.Description])
+      });
 
       $('workspaceContent').innerHTML =
         '<div class="card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
-            '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">💸 খরচ ব্যবস্থাপনা</h3><div style="font-size:13px;color:var(--muted);">মোট খরচ: <b style="color:var(--red);font-size:16px;">' + money(totalExp) + '</b></div></div>' +
-            (canEdit ? '<button class="btn primary" onclick="showAddExpenseForm()">＋ নতুন খরচ এন্ট্রি করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+            '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">💸 খরচ ব্যবস্থাপনা</h3><div style="font-size:13px;color:var(--muted);">নির্বাচিত সময়ের মোট খরচ: <b style="color:var(--red);font-size:16px;">' + money(totalExp) + '</b> (' + filtered.length + 'টি)</div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<select style="width:auto;padding:7px 10px;font-size:13px;" onchange="EXP_FILTER_Y=this.value;renderExpensesTab()">' +
+                '<option value="ALL"' + (EXP_FILTER_Y === 'ALL' ? ' selected' : '') + '>সকল সাল</option>' +
+                years.map(y => '<option value="' + y + '"' + (String(EXP_FILTER_Y) === String(y) ? ' selected' : '') + '>' + y + ' সাল</option>').join('') +
+              '</select>' +
+              '<select style="width:auto;padding:7px 10px;font-size:13px;" onchange="EXP_FILTER_M=this.value;renderExpensesTab()">' +
+                '<option value="ALL"' + (EXP_FILTER_M === 'ALL' ? ' selected' : '') + '>সকল মাস</option>' +
+                MONTH_NAMES.map((mn, i) => '<option value="' + i + '"' + (String(EXP_FILTER_M) === String(i) ? ' selected' : '') + '>' + mn + '</option>').join('') +
+              '</select>' +
+              btns +
+              (canEdit ? '<button class="btn primary" style="padding:8px 14px;font-size:13px;" onclick="showAddExpenseForm()">＋ নতুন খরচ</button>' : '') +
+            '</div>' +
           '</div>' +
           '<div id="expenseFormArea"></div>' +
-          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো খরচ এন্ট্রি করা হয়নি।</p>' :
+          (!filtered.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">নির্বাচিত সময়ে কোনো খরচ পাওয়া যায়নি।</p>' :
             '<div class="table-wrap"><table><thead><tr><th>আইডি</th><th>তারিখ</th><th>খাত / শিরোনাম</th><th>পরিমাণ</th><th>অনুমোদনকারী / প্রাপক</th><th>ভাউচার নং</th><th>মেথড</th><th>বিবরণ</th>' + (canEdit ? '<th>অ্যাকশন</th>' : '') + '</tr></thead><tbody>' +
-            list.map(e => '<tr><td><b>' + esc(e.Expense_ID) + '</b></td><td>' + esc(e.Expense_Date) + '</td><td><span style="font-weight:700;color:var(--blue);">' + esc(e.Category) + '</span></td><td><b style="color:var(--red);">' + money(e.Amount) + '</b></td><td>' + esc(e.Approved_By || '-') + '</td><td>' + esc(e.Voucher_No || '-') + '</td><td>' + esc(e.Payment_Method) + '</td><td><span style="font-size:12px;color:var(--muted);">' + esc(e.Description) + '</span></td>' + (canEdit ? '<td><button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteExpense(\'' + esc(e.Expense_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
+            filtered.map(e => '<tr><td><b>' + esc(e.Expense_ID) + '</b></td><td>' + esc(e.Expense_Date) + '</td><td><span style="font-weight:700;color:var(--blue);">' + esc(e.Category) + '</span></td><td><b style="color:var(--red);">' + money(e.Amount) + '</b></td><td>' + esc(e.Approved_By || '-') + '</td><td>' + esc(e.Voucher_No || '-') + '</td><td>' + esc(e.Payment_Method) + '</td><td><span style="font-size:12px;color:var(--muted);">' + esc(e.Description) + '</span></td>' + (canEdit ? '<td><button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteExpense(\'' + esc(e.Expense_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
             '</tbody></table></div>') +
         '</div>';
     }
@@ -1549,38 +1895,70 @@
       if (r.ok) { await loadAdmin(); adminTab('expenses'); }
     }
 
-    // Korje Hasana
+    // ==========================================
+    // 🤝 KORJE HASANA WITH 2-MONTH AUTO-DEADLINE & EXPORT
+    // ==========================================
+    let KORJE_FILTER = 'ALL';
+
     function renderKorjeTab() {
-      const list = APP_DATA.korjeList || [];
+      const allList = APP_DATA.korjeList || [];
       const canEdit = hasPerm('korje_edit');
+      const filtered = allList.filter(k => KORJE_FILTER === 'ALL' || String(k.Status).toUpperCase() === KORJE_FILTER);
+
+      const totPrin = filtered.reduce((s, k) => s + Number(k.Principal_Amount || 0), 0);
+      const totPaid = filtered.reduce((s, k) => s + Number(k.Total_Paid || 0), 0);
+      const totRem = filtered.reduce((s, k) => s + Number(k.Remaining_Amount || 0), 0);
+
+      const btns = registerExport('korje_export', {
+        title: 'করজে হাসানা তালিকা (' + (KORJE_FILTER === 'ALL' ? 'সকল' : KORJE_FILTER) + ')',
+        filename: 'QIA_Korje_Hasana_' + KORJE_FILTER,
+        summary: [['মোট রেকর্ড', filtered.length + ' টি'], ['মোট প্রদত্ত', money(totPrin)], ['মোট আদায়', money(totPaid)], ['অবশিষ্ট বকেয়া', money(totRem)]],
+        headers: ['লোন নং', 'শেয়ার আইডি', 'সদস্যের নাম', 'ইস্যু তারিখ', 'পরিমাণ (৳)', 'পরিশোধিত (৳)', 'বকেয়া (৳)', 'শেষ তারিখ (২ মাস)', 'মন্তব্য', 'স্ট্যাটাস'],
+        rows: filtered.map(k => [k.Loan_No, k.Member_ID, k.Member_Name, k.Issue_Date, k.Principal_Amount, k.Total_Paid, k.Remaining_Amount, k.Deadline, k.Remarks, k.Status])
+      });
 
       $('workspaceContent').innerHTML =
         '<div class="card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
-            '<h3 style="margin:0;color:var(--blue);font-size:20px;">🤝 করজে হাসানা ও ইনস্টলমেন্ট পরিচালনা</h3>' +
-            (canEdit ? '<button class="btn primary" onclick="showAddKorjeForm()">＋ নতুন করজে হাসানা বরাদ্দ</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
+            '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">🤝 করজে হাসানা পরিচালনা (' + filtered.length + 'টি)</h3><div style="font-size:13px;color:var(--muted);">মোট প্রদত্ত: <b>' + money(totPrin) + '</b> · আদায়: <b style="color:var(--green);">' + money(totPaid) + '</b> · বকেয়া: <b style="color:var(--red);">' + money(totRem) + '</b></div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<select style="width:auto;padding:7px 10px;font-size:13px;" onchange="KORJE_FILTER=this.value;renderKorjeTab()">' +
+                '<option value="ALL"' + (KORJE_FILTER === 'ALL' ? ' selected' : '') + '>সবগুলো (' + allList.length + ')</option>' +
+                '<option value="ACTIVE"' + (KORJE_FILTER === 'ACTIVE' ? ' selected' : '') + '>শুধু বকেয়া</option>' +
+                '<option value="COMPLETED"' + (KORJE_FILTER === 'COMPLETED' ? ' selected' : '') + '>শুধু পরিশোধিত</option>' +
+              '</select>' +
+              btns +
+              (canEdit ? '<button class="btn primary" style="padding:8px 14px;font-size:13px;" onclick="showAddKorjeForm()">＋ নতুন করজে হাসানা</button>' : '') +
+            '</div>' +
           '</div>' +
           '<div id="korjeFormArea"></div>' +
-          (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কাউকে করজে হাসানা দেওয়া হয়নি।</p>' :
-            '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>মোট করজে হাসানা</th><th>মাসিক ইনস্টলমেন্ট</th><th>ইনস্টলমেন্ট তারিখ</th><th>আদায় হয়েছে</th><th>অবশিষ্ট বাকি</th><th>স্ট্যাটাস</th></tr></thead><tbody>' +
-            list.map(k => '<tr><td><b>' + esc(k.Member_ID) + '</b></td><td>' + money(k.Principal_Amount) + '</td><td>' + money(k.Monthly_Installment) + '</td><td>প্রতি মাসের ' + esc(k.Installment_Day) + ' তারিখ</td><td>' + money(k.Total_Paid) + '</td><td><b style="color:var(--red);">' + money(k.Remaining_Amount) + '</b></td><td>' + statusBadge(k.Status) + '</td></tr>').join('') +
+          (!filtered.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">কোনো করজে হাসানা পাওয়া যায়নি।</p>' :
+            '<div class="table-wrap"><table><thead><tr><th>লোন নং</th><th>সদস্য</th><th>ইস্যু তারিখ</th><th>মূল পরিমাণ</th><th>পরিশোধিত</th><th>অবশিষ্ট বাকি</th><th>শেষ তারিখ (২ মাস)</th><th>মন্তব্য</th><th>স্ট্যাটাস</th>' + (canEdit ? '<th>অ্যাকশন</th>' : '') + '</tr></thead><tbody>' +
+            filtered.map(k => '<tr><td><b>' + esc(k.Loan_No) + '</b></td><td><b>' + esc(k.Member_Name || '-') + '</b><div style="font-size:11px;color:var(--muted);">' + esc(k.Member_ID) + '</div></td><td>' + esc(k.Issue_Date) + '</td><td>' + money(k.Principal_Amount) + '</td><td style="color:var(--green);">' + money(k.Total_Paid) + '</td><td><b style="color:' + (k.Remaining_Amount > 0 ? 'var(--red)' : 'var(--green)') + ';">' + money(k.Remaining_Amount) + '</b></td><td><b>' + esc(k.Deadline) + '</b></td><td><span style="font-size:12px;color:var(--muted);">' + esc(k.Remarks || '-') + '</span></td><td>' + statusBadge(k.Status) + '</td>' + (canEdit ? '<td><button class="btn danger" style="padding:4px 8px;font-size:12px;" onclick="deleteKorje(\'' + esc(k.Korje_ID) + '\')">ডিলিট</button></td>' : '') + '</tr>').join('') +
             '</tbody></table></div>') +
         '</div>';
     }
 
     function showAddKorjeForm() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nextLoanNo = 'Loan-' + String((APP_DATA.korjeList || []).length + 1).padStart(2, '0');
+
       $('korjeFormArea').innerHTML =
         '<div class="card" style="border:1.5px solid var(--blue);background:#F8FCF9;margin-bottom:20px;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><b style="color:var(--blue);">নতুন করজে হাসানা বরাদ্দ ফর্ম</b><button class="btn ghost" onclick="$(\'korjeFormArea\').innerHTML=\'\'">বন্ধ</button></div>' +
           '<form id="newKorjeForm" class="form-grid">' +
+            '<label>লোন নম্বর<input name="loanNo" value="' + nextLoanNo + '" required></label>' +
             '<label>সদস্য / শেয়ার নির্বাচন করুন<select name="memberId" required><option value="">সিলেক্ট করুন</option>' + APP_DATA.members.filter(m => m.Status === 'ACTIVE').map(m => '<option value="' + esc(m.Member_ID) + '">' + esc(m.Member_ID) + ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')</option>').join('') + '</select></label>' +
-            '<label>মোট করজে হাসানার পরিমাণ (৳)<input name="principal" type="number" step="0.01" min="1" required placeholder="যেমন: 50000"></label>' +
-            '<label>প্রতি মাসের ইনস্টলমেন্টের পরিমাণ (৳)<input name="installment" type="number" step="0.01" min="1" required placeholder="যেমন: 5000"></label>' +
-            '<label>প্রতি মাসের কত তারিখের মধ্যে পরিশোধ?<select name="installmentDay" required><option value="৫">৫ তারিখ</option><option value="১০" selected>১০ তারিখ</option><option value="১৫">১৫ তারিখ</option><option value="২০">২০ তারিখ</option></select></label>' +
-            '<label class="wide">পরিশোধের চূড়ান্ত শেষ তারিখ<input name="deadline" type="date"></label>' +
+            '<label>করজে হাসানার পরিমাণ (৳)<input name="principal" id="korjePrincipalInp" type="number" step="0.01" min="1" required placeholder="যেমন: 50000" oninput="if($(\'korjeInstInp\'))$(\'korjeInstInp\').value=Math.round(Number(this.value||0)/2)"></label>' +
+            '<label>লোন প্রদানের তারিখ (Issue Date)<input name="issueDate" id="korjeIssueDateInp" type="date" value="' + todayStr + '" required onchange="onKorjeIssueDateChange(this.value)"></label>' +
+            '<label>পরিশোধের শেষ তারিখ (ইস্যু মাস বাদে ২ মাস পর — অটো)<input name="deadline" id="korjeDeadlineInp" type="date" required><div class="input-subtext">যেই মাসে লোন নেওয়া হয়েছে সেই মাস বাদ দিয়ে পরবর্তী ২ মাসের শেষ তারিখ অটো সেট হবে।</div></label>' +
+            '<label>মাসিক / আনুমানিক কিস্তি (৳)<input name="installment" id="korjeInstInp" type="number" step="0.01" min="1" placeholder="ঐচ্ছিক"></label>' +
+            '<label class="wide">মন্তব্য / নোট<input name="remarks" placeholder="যেমন: ব্যবসায়িক জরুরি প্রয়োজনে"></label>' +
             '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">বরাদ্দ নিশ্চিত করুন</button> <div id="korjeMsg" class="message"></div></div>' +
           '</form>' +
         '</div>';
+
+      onKorjeIssueDateChange(todayStr);
 
       $('newKorjeForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1591,16 +1969,40 @@
       });
     }
 
-    // Demands
+    function onKorjeIssueDateChange(dateStr) {
+      if (!dateStr || !$('korjeDeadlineInp')) return;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1 + 3, 0);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      $('korjeDeadlineInp').value = y + '-' + m + '-' + day;
+    }
+
+    async function deleteKorje(id) {
+      if (!confirm('এই করজে হাসানা রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+      const r = await callServer('apiAdminDeleteKorjeHasana', SESSION_TOKEN, id);
+      toast(r.message);
+      if (r.ok) { await loadAdmin(); adminTab('korje'); }
+    }
+
+    // Demands with Export
     function renderDemandsTab() {
       const list = APP_DATA.demandsList || [];
       const canEdit = hasPerm('demands_edit');
+      const btns = registerExport('demands_export', {
+        title: 'অতিরিক্ত জমার ডিউ তালিকা',
+        filename: 'QIA_Special_Demands',
+        headers: ['ডিউ আইডি', 'শিরোনাম', 'পরিমাণ (৳)', 'ডেডলাইন', 'আওতাভুক্ত শেয়ার', 'স্ট্যাটাস'],
+        rows: list.map(d => [d.Demand_ID, d.Title, d.Amount, d.Deadline, d.Target_Members, d.Status])
+      });
 
       $('workspaceContent').innerHTML =
         '<div class="card">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">' +
             '<h3 style="margin:0;color:var(--blue);font-size:20px;">🎯 অতিরিক্ত জমার ডিউ জারি</h3>' +
-            (canEdit ? '<button class="btn primary" onclick="showAddDemandForm()">＋ নতুন অতিরিক্ত ডিউ জারি করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + btns + (canEdit ? '<button class="btn primary" onclick="showAddDemandForm()">＋ নতুন অতিরিক্ত ডিউ জারি</button>' : '') + '</div>' +
           '</div>' +
           '<div id="demandFormArea"></div>' +
           (!list.length ? '<p style="color:var(--muted);text-align:center;padding:24px;">এখনও কোনো বিশেষ অতিরিক্ত ডিউ জারি করা হয়নি।</p>' :
@@ -1715,16 +2117,25 @@
       if (r.ok) { await loadAdmin(); adminTab('notices'); }
     }
 
-    // Members & Shares
+    // Members & Shares with Export
     function adminMembersHtml() {
       const rows = APP_DATA.members || [];
       const canEdit = hasPerm('members_edit');
       const isMaster = (APP_DATA.isMasterAdmin === true || CURRENT_ROLE === 'ADMIN');
+      const uniquePersons = new Set(rows.map(m => m.Owner_Group || m.Full_Name)).size;
+
+      const btns = registerExport('members_export', {
+        title: 'সদস্য ও শেয়ার তালিকা (' + rows.length + 'টি শেয়ার / ' + uniquePersons + ' জন সদস্য)',
+        filename: 'QIA_Members_Shares',
+        summary: [['মোট নিবন্ধিত শেয়ার', rows.length + ' টি'], ['মোট সদস্য', uniquePersons + ' জন'], ['সক্রিয় শেয়ার', rows.filter(m => m.Status === 'ACTIVE').length + ' টি']],
+        headers: ['শেয়ার আইডি', 'নাম', 'শেয়ার নং', 'মোবাইল', 'ঠিকানা', 'মোট জমা (৳)', 'বকেয়া (৳)', 'অতিরিক্ত (৳)', 'স্ট্যাটাস'],
+        rows: rows.map(m => [m.Member_ID, m.Full_Name, '#' + (m.Share_No || 1), m.Mobile || '-', m.Address || '-', m.Total_Deposit, m.Monthly_Due, m.Advance_Credit || 0, m.Status])
+      });
 
       return '<div class="card">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">' +
-          '<h3 style="margin:0;color:var(--blue);font-size:20px;">সদস্য ও শেয়ার তালিকা (' + rows.length + ' টি)</h3>' +
-          (canEdit ? '<button class="btn primary" onclick="showCreateMember()">＋ নতুন শেয়ার / সদস্য যোগ করুন</button>' : '<span style="font-size:12px;color:var(--muted);">[শুধু দেখার অনুমতি]</span>') +
+          '<div><h3 style="margin:0;color:var(--blue);font-size:20px;">সদস্য ও শেয়ার তালিকা (' + rows.length + ' টি শেয়ার · ' + uniquePersons + ' জন)</h3></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' + btns + (canEdit ? '<button class="btn primary" onclick="showCreateMember()">＋ নতুন শেয়ার / সদস্য</button>' : '') + '</div>' +
         '</div>' +
         '<div id="adminMemberFormArea"></div>' +
         '<div class="table-wrap"><table><thead><tr><th>শেয়ার আইডি</th><th>নাম</th><th>শেয়ার নং</th><th>মোবাইল</th><th>মোট জমা</th><th>বকেয়া</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead><tbody>' +
@@ -1857,7 +2268,7 @@
               '<tr><td><b>২. 💼 বিনিয়োগ ও সেলস পোর্টফোলিও</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="investments_view" ' + isChecked('investments_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="investments_edit" ' + isChecked('investments_edit') + '></td></tr>' +
               '<tr><td><b>৩. 💸 খরচ ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_view" ' + isChecked('expenses_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="expenses_edit" ' + isChecked('expenses_edit') + '></td></tr>' +
               '<tr><td><b>৪. 📊 মাসিক ও বাৎসরিক রিপোর্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="reports_view" ' + isChecked('reports_view') + '></td><td style="text-align:center;color:var(--muted);">-</td></tr>' +
-              '<tr><td><b>৫. 🤝 করজে হাসানা ও ইনস্টলমেন্ট</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_view" ' + isChecked('korje_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_edit" ' + isChecked('korje_edit') + '></td></tr>' +
+              '<tr><td><b>৫. 🤝 করজে হাসানা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_view" ' + isChecked('korje_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="korje_edit" ' + isChecked('korje_edit') + '></td></tr>' +
               '<tr><td><b>৬. 🎯 অতিরিক্ত জমার ডিউ জারি</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_view" ' + isChecked('demands_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="demands_edit" ' + isChecked('demands_edit') + '></td></tr>' +
               '<tr><td><b>৭. 📢 নোটিশ বোর্ড</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_view" ' + isChecked('notices_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="notices_edit" ' + isChecked('notices_edit') + '></td></tr>' +
               '<tr><td><b>৮. 👥 সদস্য ও শেয়ার ব্যবস্থাপনা</b></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_view" ' + isChecked('members_view') + '></td><td style="text-align:center;"><input type="checkbox" name="perms" value="members_edit" ' + isChecked('members_edit') + '></td></tr>' +
@@ -1902,7 +2313,7 @@
             '<select name="paymentType" id="admTypeSelect" onchange="togglePaymentTypeFields(\'admin\')" required>' +
               '<option value="MONTHLY">মাসিক পেমেন্ট (৫,০০০ ৳)</option>' +
               '<option value="EXTRA">সাধারণ বা অতিরিক্ত জমা</option>' +
-              '<option value="INSTALLMENT">ইনস্টলমেন্ট (করজে হাসানা)</option>' +
+              '<option value="INSTALLMENT">করজে হাসানা পরিশোধ</option>' +
             '</select>' +
           '</label>' +
           '<label>জমার পরিমাণ (৳)<input name="amount" id="admAmountInput" type="number" step="0.01" min="1" value="5000" required></label>' +
@@ -1915,7 +2326,7 @@
           '<label>পেমেন্ট মেথড<select name="method" required><option value="Cash">Cash (নগদ গ্রহণ)</option><option value="Bank">Bank Deposit</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select></label>' +
           '<label>রসিদ / Transaction ID<input name="transactionId" placeholder="রসিদ নম্বর"></label>' +
           '<label>টাকা পাঠানোর তারিখ<input name="date" type="date" value="' + todayStr + '" max="' + todayStr + '" required></label>' +
-          '<label class="wide">বিবরণ<input name="description" placeholder="যেমন: মাসিক শেয়ার কিস্তি"></label>' +
+          '<label class="wide">বিবরণ<input name="description" placeholder="যেমন: মাসিক শেয়ার কিস্তি বা Loan-14 পরিশোধ"></label>' +
           '<div class="wide" style="margin-top:14px;"><button class="btn primary" type="submit">লেজারে সরাসরি জমা দিন</button><div id="depositMsg" class="message"></div></div>' +
         '</form>' +
       '</div>';
@@ -1938,7 +2349,7 @@
         const f = new FormData(e.target);
         const pType = $('admTypeSelect').value;
         const payload = Object.fromEntries(f);
-        payload.forMonth = pType === 'MONTHLY' ? ($('admM').value + ' ' + $('admY').value) : (pType === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : 'সাধারণ জমা');
+        payload.forMonth = pType === 'MONTHLY' ? ($('admM').value + ' ' + $('admY').value) : (pType === 'INSTALLMENT' ? 'করজে হাসানা' : 'সাধারণ জমা');
 
         const r = await callServer('apiAdminManualDeposit', SESSION_TOKEN, payload);
         showMessage('depositMsg', r.message, r.ok);
@@ -1964,7 +2375,7 @@
         '<tr>' +
           '<td><b>' + esc(p.Member_ID) + '</b></td>' +
           '<td>' + esc(p.Payment_ID) + '</td>' +
-          '<td><span style="font-size:12px;font-weight:700;">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'পণ্যের কিস্তি' : 'অতিরিক্ত/সাধারণ'))) + '</span></td>' +
+          '<td><span style="font-size:12px;font-weight:700;">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক' : (p.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'পণ্যের কিস্তি' : 'অতিরিক্ত/সাধারণ'))) + '</span></td>' +
           '<td><b>' + money(p.Amount) + '</b></td>' +
           '<td><span class="month-badge">' + esc(p.For_Month) + '</span></td>' +
           '<td>' + esc(p.Payment_Date || '-') + '</td><td>' + esc(p.Payment_Method) + '</td><td>' + esc(p.Transaction_ID) + '</td><td>' + statusBadge(p.Status) + '</td>' +
@@ -1985,7 +2396,7 @@
       $('reviewModalBody').innerHTML =
         '<div style="background:#F8FCF9;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;font-size:14px;">' +
           '<div>শেয়ার: <b>' + esc(p.Member_ID) + (m ? ' — ' + esc(m.Full_Name) + ' (শেয়ার #' + (m.Share_No || 1) + ')' : '') + '</b></div>' +
-          '<div>পেমেন্টের ধরণ: <b style="color:var(--blue);">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক পেমেন্ট' : (p.Payment_Type === 'INSTALLMENT' ? 'ইনস্টলমেন্ট (করজে হাসানা)' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'ক্রয়কৃত পণ্যের কিস্তি (পোর্টফোলিও)' : 'সাধারণ বা অতিরিক্ত জমা'))) + '</b></div>' +
+          '<div>পেমেন্টের ধরণ: <b style="color:var(--blue);">' + (p.Payment_Type === 'MONTHLY' ? 'মাসিক পেমেন্ট' : (p.Payment_Type === 'INSTALLMENT' ? 'করজে হাসানা পরিশোধ' : (p.Payment_Type === 'SALE_INSTALLMENT' ? 'ক্রয়কৃত পণ্যের কিস্তি (পোর্টফোলিও)' : 'সাধারণ বা অতিরিক্ত জমা'))) + '</b></div>' +
           '<div>পরিমাণ: <b style="color:var(--green);font-size:18px;">' + money(p.Amount) + '</b></div>' +
           '<div>বিবরণ / মাস: <b style="color:var(--blue);font-size:16px;">' + esc(p.For_Month) + '</b></div>' +
           '<div>টাকা পাঠানোর তারিখ: <b>' + esc(p.Payment_Date) + '</b></div>' +
